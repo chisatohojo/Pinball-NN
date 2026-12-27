@@ -7,7 +7,7 @@
 
 // Presentation only. No writes to the DAT, depth buffers or game state.
 namespace display {
-inline bool enabled=false, fixed=false;
+inline bool enabled=false, fixed=false, live=false;
 inline FILE* stream=nullptr;
 inline std::string directory;
 inline int start=0,stop=0;
@@ -68,14 +68,19 @@ inline void message(TTextBox* box) {
     }
 }
 inline void initialize(const std::string& dir){
-    std::ifstream settings(dir+"draw.txt");
-    if(!settings) return;
-    directory=dir;
+    live=dir.empty();
+    std::ofstream audit;
+    if(live) fixed=true;
+    else {
+        std::ifstream settings(dir+"draw.txt");
+        if(!settings) return;
+        directory=dir;
+        settings>>fixed>>start>>stop;
+        int f;
+        while(settings>>f) shots.insert(f);
+        audit.open(dir+"draw.log");
+    }
     enabled=true;
-    settings>>fixed>>start>>stop;
-    int f;
-    while(settings>>f) shots.insert(f);
-    std::ofstream audit(dir+"draw.log");
     auto table=pb::MainTable;
     for(auto component:table->FlipperList){
         for(int key=800;key<=802;++key){
@@ -141,7 +146,7 @@ inline void present(int tick,int held,TPinballTable* t){
     if(!enabled)return;
     const int number=(tick-1)/2;
     bool writing=stream && number>=start && number<stop;
-    if(!writing&&!shots.count(number))return;
+    if(!live&&!writing&&!shots.count(number))return;
     auto screen=render::vscreen;
     if(screen->Width!=W||screen->Height!=H) std::exit(28);
     canvas.assign(screen->BmpBufPtr1,screen->BmpBufPtr1+W*H);
@@ -173,6 +178,15 @@ inline void present(int tick,int held,TPinballTable* t){
         if(fwrite(canvas.data(),4,W*H,stream)!=W*H)std::exit(29);
         if(number%30==0)std::ofstream(directory+"frames.done")<<number-start+1;
     }
+}
+inline void show(){
+    // Present the same composed frame as the movie. Restore the game buffer
+    // before the next physics step and incremental sprite repaint.
+    auto screen=render::vscreen;
+    auto original=screen->BmpBufPtr1;
+    screen->BmpBufPtr1=canvas.data();
+    render::PresentVScreen();
+    screen->BmpBufPtr1=original;
 }
 inline void finish(){
     if(stream&&_pclose(stream)!=0)std::exit(30);

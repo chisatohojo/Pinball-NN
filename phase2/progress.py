@@ -130,7 +130,7 @@ def snapshot():
     status=live.get('status','')
     if complete:
         status='complete'
-    elif run and status=='running' and time.time()-live.get('updated',time.time())>120:
+    elif run and status in ('running','evaluating','resuming') and time.time()-live.get('updated',time.time())>120:
         status='stalled'
     elif not run and status not in ('paused','interrupted','error'):
         status='error' if count or live else 'waiting'

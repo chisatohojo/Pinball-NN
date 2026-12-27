@@ -1,5 +1,7 @@
 # Pinball-NN
 
+**Phase 2.0**　再押下を120 ms制限したF1で20,552,250点、完全復帰を待つF2で60,415,250点（60分上限）を記録しました。[実験条件・描画調査・動画の再生方法](phase2/README.md) を掲載しています。編集素材は `11_preview.cmd` で確認できます。
+
 Open Cadet の台で、左右のフリッパーをニューラルネットだけで操作します。目標は1プレイで1,000万点。**初突破は10,648,000点**（CEM・隠れ16、第1世代、個体40、seed 1002）でした。記録時の重みと全47,701回の判断は [first-10m.json](highlights/first-10m.json) に保存しています。
 
 ![世代ごとの最高得点](highlights/progress.svg)
@@ -19,7 +21,7 @@ Open Cadet の台で、左右のフリッパーをニューラルネットだけ
 
 共通10シードは各方式の最終時点での歴代最高個体を評価したものです。比較対象の平均は自動発射のみ182,075点、ランダム624,775点、引き継ぎNN 880,500点。学習中の単発最高は CEM 8、共通評価での平均と単発最高は CEM 32 が首位でした。共通評価では1,000万点に達していません。
 
-[方式別集計](highlights/summary.csv) ・ [全400世代の推移](highlights/generations.csv) ・ [初期・中間・最終の共通評価](highlights/comparison.csv) ? [????????????????](highlights/video-notes.md)
+[方式別集計](highlights/summary.csv) ・ [全400世代の推移](highlights/generations.csv) ・ [初期・中間・最終の共通評価](highlights/comparison.csv) ・ [動画用メモ](highlights/video-notes.md)
 
 ## Windows x64 で使う
 

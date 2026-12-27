@@ -2,7 +2,6 @@
 from pathlib import Path
 import os
 import subprocess as sp
-import hashlib
 
 from runner import prepare, GAME
 from setup_ai import BASE, BUILD, ENGINE
@@ -44,9 +43,12 @@ def build(telemetry=False):
     objects = [BUILD/(s.stem+'.o') for s in SRC.glob('*.cpp') if s.stem!='winmain']
     if telemetry:
         agent = replace(agent,'namespace cadet_ai {','#include "phase2/observe.h"\nnamespace cadet_ai {')
-        agent = replace(agent,'    std::srand(seed);','    observer::init();\n    std::srand(seed);')
+        agent = replace(agent,'    std::srand(seed);','    if(watch) display::initialize(""); else observer::init();\n    std::srand(seed);')
         agent = replace(agent,'        ++tick;', '''        ++tick;
-        if (tick%2==0 || pb::game_mode!=GameModes::InGame) observer::frame(t,tick,held,gate.trace.back());''')
+        if (!watch && (tick%2==0 || pb::game_mode!=GameModes::InGame)) observer::frame(t,tick,held,gate.trace.back());''')
+        agent = replace(agent,'if (watch && tick%2==0)', 'if (watch && (tick%2==0 || pb::game_mode!=GameModes::InGame))')
+        agent = replace(agent,'render::PresentVScreen();','display::present(tick,held,t); display::show();')
+        agent = replace(agent,'title.c_str()', '"Pinball-NN  |  Open Cadet"')
         agent=replace(agent,'    auto& out=std::cout;', '    display::finish();\n    auto& out=std::cout;')
         from phase2.events import instrument
         objects = instrument(flags,objects)
@@ -57,7 +59,7 @@ def build(telemetry=False):
     return output
 
 
-def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600):
+def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600,watch=False):
     req=' '.join(map(str,[seed,seconds,0,len(weights)//8,*weights,int(rule[1])]))
     env=dict(os.environ,SDL_VIDEODRIVER='dummy',CADET_HEADLESS='1')
     if trace_dir:
@@ -65,8 +67,15 @@ def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600):
         if (trace_dir/'draw.txt').exists():
             env.pop('CADET_HEADLESS',None)
         env['TRACE_DIR']=str(trace_dir)
-    p=sp.run([exe,'-noaudio','-sw'],cwd=GAME,env=env,input=req.encode(),capture_output=True,
-             timeout=7200 if trace_dir else 120,creationflags=sp.CREATE_NO_WINDOW)
+    args=[exe,'-noaudio','-sw']
+    if watch:
+        env=os.environ.copy()
+        env.pop('CADET_HEADLESS',None)
+        args.append('-watch')
+    p=sp.run(args,cwd=GAME,env=env,input=req.encode(),capture_output=True,
+             timeout=7200 if trace_dir or watch else 120,creationflags=sp.CREATE_NO_WINDOW)
+    if watch and p.returncode==15:
+        raise SystemExit(0)
     if p.returncode or b'RESULT ' not in p.stdout:
         raise RuntimeError((p.returncode,seed,p.stdout[:500],p.stderr[:500]))
     lines=p.stdout.split(b'RESULT ')[1].splitlines()

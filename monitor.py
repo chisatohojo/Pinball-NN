@@ -115,7 +115,7 @@ def phase2_monitor():
         bar(x+142,y,182,n,total,col)
         label(x+515,y,f"{'約 ' if est else ''}{n:,} / {total:,}    {n/max(1,total):.2%}",14,FG,'e')
     names=dict(running='学習中',paused='一時停止',interrupted='中断',complete='完了',resuming='再開中',
-               evaluating='評価中',error='異常停止',waiting='待機中',rendering='動画生成中')
+               evaluating='評価中',error='異常停止',waiting='待機中',rendering='動画生成中',stalled='更新停止')
     def draw(d):
         canvas.delete('all')
         p=d['parts'];v=d['video'];n=d['count']
@@ -132,13 +132,14 @@ def phase2_monitor():
         if d['status'] not in ('running','evaluating','resuming') or not n:finish='—'
         elapsed=d['elapsed']
         mode='学習'
-        if v.get('status')=='rendering' and d['status']=='complete':
+        if v.get('status')=='rendering' and d['status'] in ('complete','waiting'):
             mode='動画'
             elapsed=max(.1,time.time()-v['start'])
             eta=elapsed*(v['total']-v['done'])/max(1,v['done'])
             if v['done']:
                 finish=datetime.fromtimestamp(time.time()+eta,JST).strftime('%m月%d日 %H:%M:%S')
-        label(24,126,f"{mode}経過 {duration(elapsed)}       残り {duration(eta) if n else '—'}       完了予定 {finish} JST       {d['speed']:.1f} 試合/秒",16,DIM)
+        remaining=duration(eta) if finish!='—' or n==102400 else '—'
+        label(24,126,f"{mode}経過 {duration(elapsed)}       残り {remaining}       完了予定 {finish} JST       {d['speed']:.1f} 試合/秒",16,DIM)
         label(1092,126,datetime.now(JST).strftime('%H:%M:%S 更新'),14,DIM,'e')
         for i,r in enumerate(['F1','F2']):
             meter(24+550*i,168,r+('   120 ms' if not i else '   完全復帰'),

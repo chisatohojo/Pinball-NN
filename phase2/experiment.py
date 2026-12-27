@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from phase2.progress import notify, launch
 from statistics import mean, median
 
-from runner import BASE, RUNS, read, save
+from runner import BASE, read, save
 from evolution import METHODS, initialize, sample, update
 from phase2.native import OUT, build, play, split, verify
 
