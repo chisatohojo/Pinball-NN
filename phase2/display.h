@@ -4,6 +4,9 @@
 #include <set>
 #include <sstream>
 #include <cctype>
+#ifdef PINBALL_RENDER_AUDIT
+#include "phase22/scene.h"
+#endif
 
 // Presentation only. No writes to the DAT or game state.
 namespace display {
@@ -18,6 +21,12 @@ constexpr int W=600,H=416;
 inline void glyph(int x,int y,int ch,int w,int h,ColorRgba color,ColorRgba* dst,int stride) {
     const auto b=score::msg_fontp->Chars[ch];
     if(!b || !b->Width) return;
+#ifdef PINBALL_RENDER_AUDIT
+    if(scene22::active && ch=='1' && w>7){
+        x+=(w-5)/2;
+        w=5;
+    }
+#endif
     for(int j=0;j<h;j++) for(int i=0;i<w;i++)
         if(b->BmpBufPtr1[j*b->Height/h*b->Stride+i*b->Width/w].Color)
             dst[(j+y)*stride+i+x]=color;
@@ -72,12 +81,12 @@ inline void message(TTextBox* box) {
 inline void initialize(const std::string& dir){
     live=dir.empty();
     std::ofstream audit;
+    int style=1;
     if(live) fixed=true;
     else {
         std::ifstream settings(dir+"draw.txt");
         if(!settings) return;
         directory=dir;
-        int style=0;
         settings>>style>>start>>stop;
         fixed=style!=0;
         enhanced=style==2;
@@ -85,6 +94,11 @@ inline void initialize(const std::string& dir){
         while(settings>>f) shots.insert(f);
         audit.open(dir+"draw.log");
     }
+#ifdef PINBALL_RENDER_AUDIT
+    if(live)style=3;
+    scene22::init(style);
+    enhanced=style>=2;
+#endif
     enabled=true;
     auto table=pb::MainTable;
     for(auto component:table->FlipperList){
@@ -133,7 +147,7 @@ inline void initialize(const std::string& dir){
                 }
             }
             if(enhanced && (id<=468 || (id>=473 && id<=480)))soften(id,b);
-            if(enhanced && id>=473 && id<=480)fit_shaft(id,b,table,audit);
+            if(style==2 && id>=473 && id<=480)fit_shaft(id,b,table,audit);
             audit<<"palette "<<id<<" "<<count<<"\n";
         }
     }
@@ -141,9 +155,15 @@ inline void initialize(const std::string& dir){
         std::ifstream cfg(dir+"encoder.txt");
         std::string preset;std::getline(cfg,preset);
         const std::string enc=preset=="cpu"?"libx264 -crf 15 -preset veryfast -threads 6":"h264_nvenc -preset p4 -rc vbr -cq 15 -b:v 0";
+        std::string shape="600x416",filter="scale=1558:1080:flags=bicubic,pad=1920:1080:180:0:black";
+#ifdef PINBALL_RENDER_AUDIT
+        if(scene22::active){
+            shape="1200x940";
+            filter="scale=1378:1080:flags=lanczos,pad=1920:1080:270:0:black";
+        }
+#endif
         const std::string cmd="..\\build\\phase2-ffmpeg.exe -loglevel error -y -f rawvideo -pixel_format bgra "
-            "-video_size 600x416 -framerate 60 -i - -filter_threads 4 -vf "
-            "scale=1558:1080:flags=bicubic,pad=1920:1080:180:0:black,format=yuv420p "
+            "-video_size "+shape+" -framerate 60 -i - -filter_threads 4 -vf "+filter+",setsar=1,format=yuv420p "
             "-an -c:v "+enc+" -movflags +faststart \""+dir+"raw.mp4\"";
         stream=_popen(cmd.c_str(),"wb");
         if(!stream)std::exit(27);
@@ -179,12 +199,19 @@ inline void present(int tick,int held,TPinballTable* t){
         for(char ch:score){glyph(x+1,197,ch,13,22,yellow,canvas.data(),W);x+=15;}
         if(enhanced)clock_and_score(tick,t,yellow);
     }
+    auto pixels=&canvas;
+#ifdef PINBALL_RENDER_AUDIT
+    if(scene22::active){
+        scene22::compose(t,canvas);
+        pixels=&scene22::frame;
+    }
+#endif
     if(shots.count(number)){
         std::ofstream file(directory+std::to_string(number)+".bgra",std::ios::binary);
-        file.write((char*)canvas.data(),W*H*4);
+        file.write((char*)pixels->data(),pixels->size()*4);
     }
     if(writing){
-        if(fwrite(canvas.data(),4,W*H,stream)!=W*H)std::exit(29);
+        if(fwrite(pixels->data(),4,pixels->size(),stream)!=pixels->size())std::exit(29);
         if(number%30==0)std::ofstream(directory+"frames.done")<<number-start+1;
     }
 }

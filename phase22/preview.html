@@ -1,0 +1,42 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinball-NN 2.2　描画の比較</title>
+<style>
+body{background:#0a111d;color:#edf5fc;max-width:1380px;padding:24px 4vw;margin:auto;font:16px/1.7 "Yu Gothic UI",Meiryo,sans-serif}
+header,.tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #304258;padding-bottom:15px;color:#9aacc4}
+b,a{color:#89d8ee}h1{font-size:clamp(23px,3vw,40px);margin:24px 0 4px}h2{margin:30px 0 10px}p{color:#bdcadd;margin:8px 0 20px}
+button{font:inherit;border:1px solid #3f5169;border-radius:5px;padding:7px 17px;background:#182638;color:white;cursor:pointer}
+button.active,button:hover{color:#81ead2;border-color:#62d6bc;background:#163333}
+video,img{width:100%;display:block;background:black}video{aspect-ratio:16/9;max-height:72vh;margin:15px auto}a{text-underline-offset:4px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#152232;padding:9px 2px;color:#c5d8ec}
+details{margin:16px 0}summary{cursor:pointer;color:#b7dbff}
+</style>
+<header><b>Pinball-NN　/　Phase 2.2</b><span>Open Cadet　・　F2　・　65,708,500 点</span></header>
+<h1>同じプレイで描画を比較</h1>
+<p>最後の20秒とゲームオーバー後の8秒を収録。先頭の3つは映像を切り替えても同じ再生時刻を保ちます。</p>
+<div class="tools"><button data-key="before">補正前</button><button class="active" data-key="restore">補正後</button><button data-key="studio">反射素材の比較</button><button data-key="ramp">高架の上</button><button data-key="tunnel">高架の下</button></div>
+<video id="v" controls playsinline preload="metadata" src="media/restore.mp4"></video>
+<div class="tools"><a id="a" href="media/restore.mp4">効果音付き</a><a id="b" href="media/restore-silent.mp4">無音版（VS Code用）</a><a href="../phase22/results/objects.csv">全画像の検査表</a><a href="../phase22/results/audit.json">照合結果</a></div>
+<h2>台座と発射装置</h2>
+<p>同じ倍率で左から順に比較しています。黒い部分が残っていたバンパー台座を補い、元の盤面下端まで表示します。クリックで等倍表示できます。</p>
+<div class="legend"><span>Phase 2.1</span><span>Phase 2.2</span><span>スタジオ反射</span></div>
+<a href="media/compare-232399.png"><img src="media/compare-232399.png" alt="補正前・補正後・反射素材の比較"></a>
+<details><summary>高架の通過</summary><a href="media/compare-11759.png"><img src="media/compare-11759.png" alt="高架の銀玉"></a></details>
+<details><summary>高架の下を通る銀玉</summary><a href="media/compare-2426.png"><img src="media/compare-2426.png" alt="高架の下を通る銀玉"></a></details>
+<details><summary>最終球の落下直前</summary><a href="media/compare-233291.png"><img src="media/compare-233291.png" alt="最終球"></a></details>
+<p>補正後は同梱の素材を使用。反射の比較には Poly Haven の <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08</a>（CC0）を使用しました。</p>
+<script>
+const v=document.getElementById('v'),buttons=document.querySelectorAll('button')
+let key='restore'
+for(const button of buttons)button.onclick=()=>{
+ const next=button.dataset.key, at=[key,next].some(k=>k==='ramp'||k==='tunnel')?0:v.currentTime,play=!v.paused
+ key=next
+ const path='media/'+key
+ document.getElementById('a').href=path+'.mp4'
+ document.getElementById('b').href=path+'-silent.mp4'
+ for(const b of buttons)b.classList.toggle('active',b===button)
+ v.src=path+'.mp4'
+ v.currentTime=at
+ if(play)v.play().catch(()=>{})
+}
+</script></html>

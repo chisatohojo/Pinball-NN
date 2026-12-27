@@ -185,9 +185,14 @@ def phase2_monitor():
 
 def monitor():
     import sys
-    from phase2.progress import ROOT, locked
+    from phase2.progress import ROOT, locked, get
     from phase21.render import STATE
-    if '--phase21' in sys.argv or (STATE.exists() and '--phase1' not in sys.argv and '--phase2' not in sys.argv and not locked()):
+    from phase22 import progress
+    auto=not set(sys.argv).intersection(('--phase1','--phase2','--phase21','--phase22'))
+    if '--phase22' in sys.argv or (auto and not locked() and progress.STATE.exists()
+                                  and get(progress.STATE).get('updated',0)>get(STATE).get('now',0)):
+        progress.show(BG,FG,DIM,COLORS,duration)
+    elif '--phase21' in sys.argv or (auto and STATE.exists() and not locked()):
         from phase21.dashboard import show
         show(BG,FG,DIM,COLORS,duration)
     elif '--phase1' not in sys.argv and (ROOT.exists() or '--phase2' in sys.argv or '--auto' in sys.argv):

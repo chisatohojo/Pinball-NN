@@ -1,0 +1,189 @@
+{
+  "images": 318,
+  "observed": 290,
+  "counts": {
+    "frames": 18445585,
+    "wrong_position": 68,
+    "wrong_depth": 76,
+    "wrong_size": 0
+  },
+  "floor_overlap": 37183,
+  "frames": 233300,
+  "frames_sha256": "43d3f617bd8f640080ada22d42db0488f8f84e890835577ccd2805eedbf61938",
+  "variants": [
+    "before",
+    "restore",
+    "studio",
+    "ramp",
+    "tunnel"
+  ],
+  "masks": 0,
+  "mounts": [
+    {
+      "base": 372,
+      "center": [
+        182.5,
+        123
+      ],
+      "recess": [
+        180,
+        123
+      ],
+      "pixels": 205,
+      "exposedBefore": [
+        8,
+        4,
+        8,
+        4,
+        8,
+        4,
+        8,
+        4
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 380,
+      "center": [
+        203,
+        89
+      ],
+      "recess": [
+        199,
+        90
+      ],
+      "pixels": 173,
+      "exposedBefore": [
+        25,
+        13,
+        25,
+        13,
+        25,
+        13,
+        25,
+        13
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 388,
+      "center": [
+        163,
+        96.5
+      ],
+      "recess": [
+        162,
+        97
+      ],
+      "pixels": 172,
+      "exposedBefore": [
+        9,
+        1,
+        9,
+        1,
+        9,
+        1,
+        9,
+        1
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 396,
+      "center": [
+        101.5,
+        43
+      ],
+      "recess": [
+        104,
+        47
+      ],
+      "pixels": 157,
+      "exposedBefore": [
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 405,
+      "center": [
+        85,
+        224
+      ],
+      "recess": [
+        87,
+        222
+      ],
+      "pixels": 127,
+      "exposedBefore": [
+        4,
+        7,
+        4,
+        7,
+        4,
+        7,
+        4,
+        7
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 413,
+      "center": [
+        51.5,
+        216
+      ],
+      "recess": [
+        59,
+        214
+      ],
+      "pixels": 151,
+      "exposedBefore": [
+        63,
+        65,
+        63,
+        65,
+        63,
+        65,
+        63,
+        65
+      ],
+      "exposedAfter": 0
+    },
+    {
+      "base": 421,
+      "center": [
+        61.5,
+        239.5
+      ],
+      "recess": [
+        67,
+        237
+      ],
+      "pixels": 156,
+      "exposedBefore": [
+        43,
+        45,
+        43,
+        45,
+        43,
+        45,
+        43,
+        45
+      ],
+      "exposedAfter": 0
+    }
+  ],
+  "verified": {
+    "events.tsv": "526c6a10cc8d5dea34669a7265d6353d4e51a2781198e2a437eea4048595c6ce",
+    "positions.csv": "2485f859c692f1eabdb7f42a07bcf3c93ba3cdeb476983f9f5cb66107ea9adeb",
+    "balls.csv": "430677efbdaaf4036f4d2ec64651cd5a56e9442d4e5d7e08a901e4967733bb11"
+  }
+}

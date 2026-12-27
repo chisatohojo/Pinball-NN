@@ -13,7 +13,7 @@ EXE = BUILD/'phase2.exe'
 FIELDS = 'score ticks moving shots presses ended left right deny_l deny_r held_l held_r'.split()
 
 
-def build(telemetry=False, endurance=False, post=False):
+def build(telemetry=False, endurance=False, post=False, audit=False):
     prepare()
     output = BUILD/'observe.exe' if telemetry else EXE
     sources = [Path(__file__), HERE/'gate.h', BUILD/'winmain.cpp', BASE/'agent.h']
@@ -22,6 +22,10 @@ def build(telemetry=False, endurance=False, post=False):
     if endurance:
         output=BUILD/('marathon-end.exe' if post else 'marathon-video.exe' if telemetry else 'marathon.exe')
         sources += list((BASE/'phase21').glob('*.h'))+[BASE/'phase21/instrument.py']
+    if audit:
+        if not telemetry or not endurance:raise ValueError('Audit needs the replay renderer')
+        sources += list((BASE/'phase22').glob('*.h'))
+        output=BUILD/('cadet22-end.exe' if post else 'cadet22.exe')
     if output.exists() and max(p.stat().st_mtime for p in sources) < output.stat().st_mtime:
         return output
     def replace(s, a, b):
@@ -38,6 +42,7 @@ def build(telemetry=False, endurance=False, post=False):
     agent = replace(agent,'    out<<"ACTIONS "<<actions<<std::endl;', '    gate.report(out);')
     compiler = BUILD/'llvm/bin/clang++.exe'
     flags = [compiler,'-std=c++17','-O3','-DNDEBUG','-ffp-contract=off','-I',BASE,'-I',SRC]
+    if audit:flags.append('-DPINBALL_RENDER_AUDIT')
     libs = []
     for name in ['SDL2','SDL2_mixer']:
         package = BUILD/name/'x86_64-w64-mingw32'
@@ -50,7 +55,8 @@ def build(telemetry=False, endurance=False, post=False):
         agent = replace(agent,'        ++tick;', '''        ++tick;
         if (!watch && (tick%2==0 || pb::game_mode!=GameModes::InGame)) observer::frame(t,tick,held,gate.trace.back());''')
         agent = replace(agent,'if (watch && tick%2==0)', 'if (watch && (tick%2==0 || pb::game_mode!=GameModes::InGame))')
-        agent = replace(agent,'render::PresentVScreen();','display::present(tick,held,t); display::show();')
+        show='scene22::show(renderer)' if audit else 'display::show()'
+        agent = replace(agent,'render::PresentVScreen();',f'display::present(tick,held,t); {show};')
         agent = replace(agent,'title.c_str()', '"Pinball-NN  |  Open Cadet"')
         agent=replace(agent,'    auto& out=std::cout;', '    display::finish();\n    auto& out=std::cout;')
         from phase2.events import instrument

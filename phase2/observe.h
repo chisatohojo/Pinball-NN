@@ -10,6 +10,9 @@ namespace observer {
 std::ofstream log_frames,log_sounds;
 std::unordered_map<gdrv_bitmap8*,int> ids;
 int frame_tick=0;
+#ifdef PINBALL_RENDER_AUDIT
+#include "phase22/geometry.h"
+#endif
 
 void init(){
     std::string dir=std::string(std::getenv("TRACE_DIR"))+"/";
@@ -18,6 +21,9 @@ void init(){
     log_sounds.open(dir+"events.tsv");
     for(auto group:pb::record_table->Groups)
         if(auto bmp=group->GetBitmap(0)) ids[bmp]=group->GroupId;
+#ifdef PINBALL_RENDER_AUDIT
+    geometry::start(dir);
+#endif
 }
 std::string message(TTextBox* box){
     if(!box || !box->CurrentMessage || !box->CurrentMessage->Text) return "";
@@ -26,6 +32,9 @@ std::string message(TTextBox* box){
     return s;
 }
 void frame(TPinballTable* t,int tick,int held,char code){
+#ifdef PINBALL_RENDER_AUDIT
+    geometry::sample(t,tick,ids);
+#endif
     auto left=t->FlipperL->FlipperEdge,right=t->FlipperR->FlipperEdge;
     log_frames<<tick<<'\t'<<t->CurScore<<'\t'<<std::min(t->MaxBallCount,t->MaxBallCount-t->BallCount+1)
         <<'\t'<<((code-'A')>>2)<<'\t'<<held<<'\t'<<left->CurrentAngle/left->AngleMax
