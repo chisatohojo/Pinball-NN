@@ -17,6 +17,13 @@ details{margin:16px 0}summary{cursor:pointer;color:#b7dbff}
 <div class="tools"><button data-key="before">補正前</button><button class="active" data-key="restore">補正後</button><button data-key="studio">反射素材の比較</button><button data-key="ramp">高架の上</button><button data-key="tunnel">高架の下</button></div>
 <video id="v" controls playsinline preload="metadata" src="media/restore.mp4"></video>
 <div class="tools"><a id="a" href="media/restore.mp4">効果音付き</a><a id="b" href="media/restore-silent.mp4">無音版（VS Code用）</a><a href="../phase22/results/objects.csv">全画像の検査表</a><a href="../phase22/results/audit.json">照合結果</a></div>
+<h2>赤丸と矢印の4か所　65,593,250点</h2>
+<p>元映像の約5秒地点です。左の高架下に並ぶ6灯と中央リングの27灯は、点灯画像の内部にあった小さな透過穴を補正しました。バンパーは画像位置を保ち、台座側の隙間を補いました。</p>
+<div class="legend"><span>Phase 2.1</span><span>Phase 2.2</span><span>スタジオ反射</span></div>
+<h3>赤丸　左の高架に沿う6灯</h3><img src="media/detail-0.png" alt="高架付近の点灯状態">
+<h3>上中央のバンパー</h3><img src="media/detail-1.png" alt="上中央の台座">
+<h3>左下のバンパー</h3><img src="media/detail-2.png" alt="左側の台座">
+<h3>中央リング右上</h3><img src="media/detail-3.png" alt="リングの点灯状態">
 <h2>台座と発射装置</h2>
 <p>同じ倍率で左から順に比較しています。黒い部分が残っていたバンパー台座を補い、元の盤面下端まで表示します。クリックで等倍表示できます。</p>
 <div class="legend"><span>Phase 2.1</span><span>Phase 2.2</span><span>スタジオ反射</span></div>
@@ -24,6 +31,10 @@ details{margin:16px 0}summary{cursor:pointer;color:#b7dbff}
 <details><summary>高架の通過</summary><a href="media/compare-11759.png"><img src="media/compare-11759.png" alt="高架の銀玉"></a></details>
 <details><summary>高架の下を通る銀玉</summary><a href="media/compare-2426.png"><img src="media/compare-2426.png" alt="高架の下を通る銀玉"></a></details>
 <details><summary>最終球の落下直前</summary><a href="media/compare-233291.png"><img src="media/compare-233291.png" alt="最終球"></a></details>
+<h2>同じモデルで別シードを10,000試合</h2>
+<p>seed 200000～209999 で追加学習なし。最高は seed 207202 の <b>61,944,250点</b>、1時間05分30.1秒。1億点到達は0試合でした。下はこの試合の最後の20秒とゲームオーバー後8秒です。</p>
+<video controls playsinline preload="metadata" src="media/seed-207202.mp4"></video>
+<div class="tools"><a href="media/seed-207202.mp4">効果音付き</a><a href="media/seed-207202-silent.mp4">無音版</a><a href="../phase22/results/seeds.json">別シードの集計</a></div>
 <p>補正後は同梱の素材を使用。反射の比較には Poly Haven の <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08</a>（CC0）を使用しました。</p>
 <script>
 const v=document.getElementById('v'),buttons=document.querySelectorAll('button')

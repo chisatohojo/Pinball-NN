@@ -1,5 +1,7 @@
 import csv
+import gzip
 import hashlib
+import json
 import unittest
 
 from runner import BASE, read
@@ -49,3 +51,26 @@ class GraphicTests(unittest.TestCase):
         probe=(BASE/'phase22/studio.lut').read_bytes()
         self.assertEqual(hashlib.sha256(probe).hexdigest(),
                          '82b9910dcd4e44a35afe68b512ca0a002c200388e7b2707e927e0193c78a0d84')
+
+    def test_marked_lenses(self):
+        lights={r['id']:r['repairs'] for r in self.audit['lamp_repairs']}
+        self.assertEqual(set(lights),set(range(255,261))|set(range(152,161))|set(range(196,214)))
+        self.assertEqual(sum(n for i,n in lights.items() if i>=255),21)
+        self.assertEqual(sum(n for i,n in lights.items() if i<255),85)
+
+    def test_frozen_network_on_new_seed(self):
+        result=BASE/'phase22/results'
+        summary=read(result/'seeds.json')
+        def load(path):
+            return json.loads(gzip.decompress(path.read_bytes()))
+        old=load(BASE/'phase21/results/replay.json.gz')
+        alt=load(result/'seed-207202.json.gz')
+        for k in ('weights','method','hidden','generation','rule','member'):
+            self.assertEqual(old[k],alt[k])
+        self.assertEqual(alt['replay'],summary['best'])
+        self.assertEqual(alt['replay']['seed'],207202)
+        self.assertEqual(alt['replay']['seconds'],0)
+        self.assertTrue(alt['replay']['ended'])
+        self.assertEqual(summary['last']-summary['first']+1,summary['count'])
+        for k in ('requested','actions'):
+            self.assertEqual(len(alt[k]),(alt['replay']['ticks']+1)//2)

@@ -130,10 +130,52 @@ function scale(a,pixels){
   g.drawImage(c,0,0,t.width,t.height)
   return g.getImageData(0,0,t.width,t.height).data
 }
+// The six lane lights and two indicator rings have pinholes in both their
+// indexed image and their depth map. Repair only enclosed holes in the
+// display cache, then diffuse the light within the original lens boundary.
+const lenses=[]
+function lens(a,pixels,studio){
+  const {w,h,id}=a,p=pixels.data
+  const valid=(x,y)=>x>=0&&x<w&&y>=0&&y<h
+  const outside=new Uint8Array(w*h),queue=[]
+  const point=(x,y)=>{
+    if(!valid(x,y))return
+    const i=y*w+x
+    if(!outside[i]&&!p[i*4+3]){outside[i]=1;queue.push([x,y])}
+  }
+  for(let x=0;x<w;x++){point(x,0);point(x,h-1)}
+  for(let y=0;y<h;y++){point(0,y);point(w-1,y)}
+  while(queue.length){
+    let [x,y]=queue.pop()
+    point(x+1,y);point(x-1,y);point(x,y+1);point(x,y-1)
+  }
+  let repairs=0,src=p.slice()
+  for(let i=0;i<w*h;i++){
+    if(outside[i])continue
+    if(!src[4*i+3])repairs++
+    const x=i%w,y=Math.floor(i/w)
+    let weight=0,covered=0,light=0,n=0
+    for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
+      const k=(y+v)*w+x+u,t=Math.exp(-.31*(u*u+v*v))
+      weight+=t
+      if(!valid(x+u,y+v)||outside[k])continue
+      covered+=t
+      if(src[4*k+3]){light+=t*src[4*k+1];n+=t}
+    }
+    const core=Math.min(1,Math.max(0,(covered/weight-.48)*1.96))
+    const l=Math.min(1,light/Math.max(n,1)/85)
+    const value=.82*core+.18*l
+    p.set([24+74*value,76+129*value,116+131*value,50+195*core],4*i)
+  }
+  if(!studio)lenses.push({id,repairs})
+  return scale(a,pixels)
+}
 function finish(a,studio){
   const {id,w,h}=a
   if(id===107)return scale(a,deck)
   let pixels=img(a),p=pixels.data,src=p.slice()
+  if((id>=255&&id<=260)||(id>=152&&id<=160)||(id>=196&&id<=213))
+    return lens(a,pixels,studio)
   const cap=bumper(id),lamp=id>=115&&id<=260,ball=id>=108&&id<=114
   const target=id>=432&&id<=467
   // Masked, robust spatial filter. Never sample the transparent border.
@@ -203,4 +245,5 @@ for(let variant of ['restore','studio']){
   }
   fs.writeFileSync(path.join(dir,variant+'.pack'),Buffer.concat(chunks))
 }
+fs.writeFileSync(path.join(dir,'lenses.json'),JSON.stringify(lenses,null,2))
 console.log(report.length,'images;',holes.map(h=>h.length),'socket pixels')

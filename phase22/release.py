@@ -24,7 +24,9 @@ N=233300
 SHOTS=[2426,4500,11759,215999,232399,233291,233299,233600]
 JOBS={'before':(2,N-1200,N+480),'restore':(3,N-1200,N+480),
       'studio':(4,N-1200,N+480),'ramp':(3,186*60,206*60),'tunnel':(3,38*60,43*60)}
-TOTAL=sum(b-a for _,a,b in JOBS.values())
+CLIP='seed-207202'
+LENGTHS={k:b-a for k,(_,a,b) in JOBS.items()} | {CLIP:1680}
+TOTAL=sum(LENGTHS.values())
 
 
 def model():
@@ -38,21 +40,23 @@ def prepare():
     subprocess.run(['node',HERE/'bake.js'],check=True,cwd=BASE)
 
 
-def replay(exe,name):
-    style,a,b=JOBS[name]
+def replay(exe,name,record=None):
+    reference=model() if record is None else record
+    n=len(reference['actions'])
+    style,a,b=JOBS[name] if record is None else (3,max(0,n-1200),n+480)
     folder=OUT/name
     folder.mkdir(exist_ok=True)
-    spec=[style,a,b,*SHOTS]
+    spec=[style,a,b,*(SHOTS if record is None else [n-1])]
     (folder/'draw.txt').write_text(' '.join(map(str,spec)))
     (folder/'frames.done').write_text('0')
     for mode in (['cpu'] if name in ('ramp','tunnel') else ['gpu','cpu']):
         (folder/'encoder.txt').write_text(mode)
         try:
-            row=verify(model(),exe=exe,seconds=0,trace_dir=folder)
+            row=verify(reference,exe=exe,seconds=0,trace_dir=folder)
             break
         except RuntimeError as error:
             if mode=='cpu' or 'replay mismatch' in str(error):raise
-    if not row['ended'] or row['score']!=65708500:raise RuntimeError(row)
+    if not row['ended'] or row['score']!=reference['replay']['score']:raise RuntimeError(row)
     save(folder/'verified.json',dict(spec=spec,row=row))
     print(name,row['score'],flush=True)
 
@@ -84,11 +88,17 @@ def video(name):
     wav.unlink()
     # Silent copy plays in VS Code installations lacking an AAC decoder.
     ff('-i',src/'raw.mp4','-c:v','copy','-an','-movflags','+faststart',MEDIA/(name+'-silent.mp4'))
-    if name in ('ramp','tunnel'):return
+    if name not in ('before','restore','studio'):return
     for i in SHOTS:
         size='600x416' if name=='before' else '1200x940'
         ff('-f','rawvideo','-pixel_format','bgra','-video_size',size,'-i',src/f'{i}.bgra',
            '-vf','format=rgb24','-frames:v','1',MEDIA/f'{name}-{i}.png')
+
+
+def seed_clip(exe):
+    record=json.loads(gzip.decompress((REPORT/'seed-207202.json.gz').read_bytes()))
+    if record['weights']!=model()['weights'] or record['rule']!='F2':raise ValueError('Model changed')
+    replay(exe,CLIP,record)
 
 
 def generate():
@@ -101,14 +111,17 @@ def generate():
     if not FF.exists():prepare_video()
     update('running','実行時の座標を記録するビルドを準備中',started,1,limit=TOTAL)
     exe=build(True,True,post=True,audit=True)
-    counts={k:0 for k in JOBS}
+    counts={k:0 for k in LENGTHS}
+    for k in counts:
+        if (OUT/k).is_dir():(OUT/k/'frames.done').write_text('0')
     with ThreadPoolExecutor(max_workers=len(JOBS)) as pool:
         tasks={name:pool.submit(replay,exe,name) for name in JOBS}
+        tasks[CLIP]=pool.submit(seed_clip,exe)
         while True:
             for k,task in tasks.items():
                 if task.done():
                     task.result()
-                    counts[k]=JOBS[k][2]-JOBS[k][1]
+                    counts[k]=LENGTHS[k]
                 else:
                     try:counts[k]=int((OUT/k/'frames.done').read_text())
                     except (OSError,ValueError):pass
@@ -120,7 +133,7 @@ def generate():
     update('running','全フレームの得点・操作・座標・発音を照合中',started,3,frames=TOTAL,limit=TOTAL)
     save(OUT/'verified.json',check())
     update('running','効果音と静止画を出力中',started,4,frames=TOTAL,limit=TOTAL)
-    for name in JOBS:video(name)
+    for name in LENGTHS:video(name)
     update('running','比較表と日本語プレビューを生成中',started,5,frames=TOTAL,limit=TOTAL)
     from phase22.report import report
     report()

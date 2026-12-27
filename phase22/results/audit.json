@@ -8,6 +8,140 @@
     "wrong_size": 0
   },
   "floor_overlap": 37183,
+  "lamp_repairs": [
+    {
+      "id": 152,
+      "repairs": 2
+    },
+    {
+      "id": 153,
+      "repairs": 6
+    },
+    {
+      "id": 154,
+      "repairs": 2
+    },
+    {
+      "id": 155,
+      "repairs": 2
+    },
+    {
+      "id": 156,
+      "repairs": 1
+    },
+    {
+      "id": 157,
+      "repairs": 5
+    },
+    {
+      "id": 158,
+      "repairs": 2
+    },
+    {
+      "id": 159,
+      "repairs": 3
+    },
+    {
+      "id": 160,
+      "repairs": 1
+    },
+    {
+      "id": 196,
+      "repairs": 2
+    },
+    {
+      "id": 197,
+      "repairs": 3
+    },
+    {
+      "id": 198,
+      "repairs": 3
+    },
+    {
+      "id": 199,
+      "repairs": 5
+    },
+    {
+      "id": 200,
+      "repairs": 6
+    },
+    {
+      "id": 201,
+      "repairs": 8
+    },
+    {
+      "id": 202,
+      "repairs": 2
+    },
+    {
+      "id": 203,
+      "repairs": 3
+    },
+    {
+      "id": 204,
+      "repairs": 3
+    },
+    {
+      "id": 205,
+      "repairs": 2
+    },
+    {
+      "id": 206,
+      "repairs": 3
+    },
+    {
+      "id": 207,
+      "repairs": 5
+    },
+    {
+      "id": 208,
+      "repairs": 3
+    },
+    {
+      "id": 209,
+      "repairs": 5
+    },
+    {
+      "id": 210,
+      "repairs": 1
+    },
+    {
+      "id": 211,
+      "repairs": 2
+    },
+    {
+      "id": 212,
+      "repairs": 2
+    },
+    {
+      "id": 213,
+      "repairs": 3
+    },
+    {
+      "id": 255,
+      "repairs": 9
+    },
+    {
+      "id": 256,
+      "repairs": 2
+    },
+    {
+      "id": 257,
+      "repairs": 3
+    },
+    {
+      "id": 258,
+      "repairs": 3
+    },
+    {
+      "id": 259,
+      "repairs": 3
+    },
+    {
+      "id": 260,
+      "repairs": 1
+    }
+  ],
   "frames": 233300,
   "frames_sha256": "43d3f617bd8f640080ada22d42db0488f8f84e890835577ccd2805eedbf61938",
   "variants": [

@@ -1,0 +1,24 @@
+{
+  "first": 200000,
+  "last": 209999,
+  "count": 10000,
+  "best": {
+    "score": 61944250,
+    "ticks": 471612,
+    "moving": 429713,
+    "shots": 53,
+    "presses": 6754,
+    "ended": 1,
+    "left": 3874,
+    "right": 2995,
+    "deny_l": 1955,
+    "deny_r": 974,
+    "held_l": 28262,
+    "held_r": 30122,
+    "seed": 207202,
+    "seconds": 0
+  },
+  "hits": 0,
+  "mean": 4911746.875,
+  "elapsed": 202.10560703277588
+}
