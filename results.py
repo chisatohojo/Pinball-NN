@@ -70,8 +70,15 @@ def evaluate(pool, records):
     rows = [s['replay'] for s in samples]
     summary = dict(**summarize(rows), common10=summarize(rows[1:]), rows=rows,
                    wall_seconds=round(time.perf_counter()-start, 3))
+    for label, random_actions in [('idle', False), ('random', True)]:
+        jobs = [pool.submit(game, [0.]*65, seed, LIMIT, random_actions=random_actions)
+                for seed in EVAL_SEEDS[1:]]
+        controls = [job.result()[0] for job in jobs]
+        summary[label] = dict(**summarize(controls), rows=controls)
     save(BASELINE / 'seed31003.json', samples[0])
     save(BASELINE / 'best.json', max(samples, key=lambda m:m['replay']['score']))
     save(BASELINE / 'summary.json', summary)
-    print(summary, flush=True)
+    for key in ('idle','random','common10'):
+        print(f"{key:10} mean {summary[key]['mean']:,.0f}  max {summary[key]['maximum']:,}")
+    print('seed 31003', rows[0]['score'])
     return summary
