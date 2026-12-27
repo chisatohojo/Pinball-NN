@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinball-NN　2.3　盤面と当たり判定</title>
+<style>
+:root{color-scheme:dark;--blue:#72cfea;--green:#8be6b9;--edge:#293749;--dim:#aebed1}
+*{box-sizing:border-box}
+body{font:16px/1.7 "Yu Gothic UI",Meiryo,sans-serif;margin:0;background:#0a111b;color:#edf4fb}
+main,header{max-width:1430px;margin:auto;padding:0 clamp(16px,4vw,62px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding-block:20px;border-bottom:1px solid var(--edge)}
+header b{letter-spacing:.1em;color:var(--blue)}
+nav,.switch,.links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+nav a{text-decoration:none;color:#dce5ef}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:.01em;line-height:1.3;margin:36px 0 10px}
+h2{margin:44px 0 14px;padding-top:24px;border-top:1px solid var(--edge);font-size:26px}
+p{color:var(--dim);margin:8px 0 18px}a{color:#83d3ef;text-underline-offset:4px}
+img,video{width:100%;display:block}button{color:inherit;background:#132032;padding:8px 14px;border:1px solid #41546c;border-radius:6px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:var(--green);background:#132b2c;border-color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(290px,440px) 1fr;align-items:start;gap:30px;margin-top:22px}
+aside{position:sticky;top:14px}#board{position:relative;background:#000;max-width:790px;margin:auto}
+#board img:not(:first-child){position:absolute;inset:0;pointer-events:none}
+[hidden]{display:none!important}
+label{display:block;cursor:pointer;padding:6px 0}input{width:17px;height:17px;vertical-align:-3px;accent-color:var(--green)}
+h3{margin-bottom:5px}summary{cursor:pointer;padding:14px 0;color:var(--blue)}
+video{background:black;max-height:75vh;margin-top:15px}footer{padding:30px 0 50px;color:var(--dim)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{position:static}.switch{gap:8px}header{padding-block:15px}}
+</style>
+</head>
+<body>
+<header><b>PINBALL-NN　/　PHASE 2.3</b><nav><a href="#compare">3か所の比較</a><a href="#inspect">判定を重ねる</a><a href="#movie">動画</a><a href="#data">検査記録</a></nav></header>
+<main>
+<h1 id="compare">盤面の位置合わせ</h1>
+<p>左から順に、補正前、補正後、判定や設置位置を重ねた図です。右上の4灯と左の6灯が一緒に点灯した時刻を選びました。画像をクリックすると原寸で確認できます。</p>
+<a href="../phase23/results/comparison.png"><img src="../phase23/results/comparison.png" alt="左下の台座、左の燃料ランプ、右上のカーブの補正前後と判定"></a>
+<details><summary>前回の比較と同じ65,593,250点の場面も見る</summary><a href="original-scene.png"><img src="original-scene.png" alt="1時間4分33秒の同一フレーム"></a></details>
+<h2 id="inspect">背景と当たり判定を重ねる</h2>
+<div class="layout">
+<aside>
+<div class="switch" id="switch"><button data-layer="table">元の背景</button><button data-layer="old">補正前</button><button data-layer="board" aria-pressed="true">補正後</button></div>
+<h3>表示する判定</h3>
+<label style="color:#62d4ff"><input type="checkbox" value="floor"> 下段の壁・部品</label>
+<label style="color:#ffc367"><input type="checkbox" value="upper" checked> 高架・坂</label>
+<label style="color:#81ffb7"><input type="checkbox" value="sensors" checked> 通過スイッチ</label>
+<label><input type="checkbox" value="tunnel"> 地下経路</label>
+<label><input type="checkbox" value="guide" checked> 指摘位置の補助線・旧位置（赤）</label>
+<p>線は銀玉の中心が接触・通過する場所です。壁やバンパーの絵の外周とは銀玉の半径分の差があります。通過判定は設置面より玉の半径だけ高い位置に投影しています。</p>
+<p>高架の高さは実測から推定し、傾斜部はエンジンの面情報を用いました。フリッパーは初期角度で、作動前のゲートなども含む登録形状です。</p>
+<div class="links"><a href="../phase23/results/collision.png">全体の判定図</a><a href="../phase23/results/board.png">盤面の比較</a></div>
+</aside>
+<div id="board"><img src="board.png" id="base" alt="盤面"><img id="floor" src="floor.png" alt="" hidden><img id="upper" src="upper.png" alt=""><img id="tunnel" src="tunnel.png" alt="" hidden><img id="sensors" src="sensors.png" alt=""><img id="guide" src="guide.png" alt=""></div>
+</div>
+<h2 id="movie">同じ10秒間で確認</h2>
+<div class="switch" id="videos"><button data-video="reference">補正前</button><button data-video="corrected" aria-pressed="true">補正後</button><span>04:00 ～ 04:10　無音・1080p60</span></div>
+<video controls playsinline id="player" src="corrected.mp4" preload="metadata"></video>
+<h2 id="data">検査記録</h2>
+<p>色画像318枚、エンジンの構成要素343件、登録された当たり判定1,229件を対象にしました。再生して確認できた画像は280種類です。比較用プレイは F2・seed 10178 の既存記録です。</p>
+<div class="links"><a href="../phase23/results/objects.csv">全画像</a><a href="../phase23/results/parts.csv">全構成要素</a><a href="../phase23/results/collision.csv">判定座標</a><a href="../phase23/results/planes.csv">坂の面情報</a><a href="../phase23/results/audit.json">測定結果</a><a href="../phase23/results/checks.json">リプレイ照合</a></div>
+<!-- challenge -->
+<footer>Pinball-NN　/　F2　CEM 32　/　Open Cadet</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id)
+function buttons(container,callback){
+ const items=byId(container).querySelectorAll('button')
+ for(const item of items)item.onclick=()=>{
+   for(const b of items)b.setAttribute('aria-pressed',String(b===item))
+   callback(item)
+ }
+}
+buttons('switch',b=>{byId('base').src=b.dataset.layer+'.png'})
+for(const box of document.querySelectorAll('input')){
+ const update=()=>{byId(box.value).hidden=!box.checked}
+ box.addEventListener('change',update);update()
+}
+buttons('videos',b=>{
+ const video=byId('player'),t=video.currentTime,playing=!video.paused
+ video.src=b.dataset.video+'.mp4'
+ video.currentTime=t
+ if(playing)video.play().catch(()=>{})
+})
+</script>
+</body>
+</html>

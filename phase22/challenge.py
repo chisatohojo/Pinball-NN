@@ -35,10 +35,12 @@ def results(pool,test,seeds,workers):
         for job in complete:yield job.result()
 
 
-def run(first,count,workers):
+def run(first,count,workers,root=ROOT,launch_monitor=None):
     model=original()
     start=time.time()
-    dest=ROOT/f'{first}-{count}'
+    dest=root/f'{first}-{count}'
+    state=root/'progress.json'
+    if launch_monitor is None:launch_monitor=lambda:launch(seeds=True)
     dest.mkdir(parents=True,exist_ok=True)
     if first<=10178<first+count or first<1 or count<1 or workers<1:raise ValueError('Use new positive seeds and positive counts')
     file=dest/'scores.csv'
@@ -50,14 +52,14 @@ def run(first,count,workers):
     best=max(rows,key=lambda r:r['score'],default={'score':-1})
     hits=sum(r['score']>=GOAL for r in rows)
     def report(stage):
-        save(STATE,dict(stage=stage,pid=os.getpid(),start=start,updated=time.time(),first=first,
+        save(state,dict(stage=stage,pid=os.getpid(),start=start,updated=time.time(),first=first,
              done=len(rows),total=count,workers=workers,best=best,hits=hits))
     if len(rows)==count and (dest/'summary.json').exists():
         print((dest/'summary.json').read_text(encoding='utf8'))
-        launch(seeds=True)
+        launch_monitor()
         return
     report('running')
-    launch(seeds=True)
+    launch_monitor()
     exe=build(endurance=True)
     def test(seed):
         d=dest/str(get_ident())

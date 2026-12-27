@@ -1,0 +1,201 @@
+{
+  "first": 210000,
+  "last": 309999,
+  "count": 100000,
+  "best": {
+    "score": 85213000,
+    "ticks": 503324,
+    "moving": 468405,
+    "shots": 43,
+    "presses": 6636,
+    "ended": 1,
+    "left": 3376,
+    "right": 3390,
+    "deny_l": 1863,
+    "deny_r": 1186,
+    "held_l": 28677,
+    "held_r": 33021,
+    "seed": 257213,
+    "seconds": 0
+  },
+  "hits": 0,
+  "mean": 4946741.9075,
+  "elapsed": 1511.9101150035858,
+  "median": 3504000.0,
+  "longest": {
+    "score": 52457250,
+    "ticks": 650396,
+    "moving": 599867,
+    "shots": 62,
+    "presses": 8443,
+    "ended": 1,
+    "left": 4253,
+    "right": 4350,
+    "deny_l": 2652,
+    "deny_r": 1453,
+    "held_l": 37410,
+    "held_r": 41421,
+    "seed": 259848,
+    "seconds": 0
+  },
+  "thresholds": {
+    "10000000": 12272,
+    "20000000": 1709,
+    "30000000": 313,
+    "40000000": 77,
+    "50000000": 24,
+    "60000000": 9,
+    "70000000": 7,
+    "80000000": 1,
+    "90000000": 0,
+    "100000000": 0
+  },
+  "csv_sha256": "5f603dd1fd6f259fe9569d25717e3cb2b727add7e8e855c6c8af705dddb38a0b",
+  "workers": 24,
+  "verified": [
+    {
+      "seed": 210006,
+      "score": 318250,
+      "duration": "0:01:44.550",
+      "decisions": 6273,
+      "hundred_million": null,
+      "sha256": "c6a734a9a27eebca6cbf3e33694919956f7944dc95c49d36e2932c6f8abbe01e"
+    },
+    {
+      "seed": 210015,
+      "score": 432750,
+      "duration": "0:01:27.050",
+      "decisions": 5223,
+      "hundred_million": null,
+      "sha256": "05be8c3f646f24f6559575efc85ef0fa71c015a9db3072551b2ef306b2781807"
+    },
+    {
+      "seed": 210003,
+      "score": 2265500,
+      "duration": "0:06:03.617",
+      "decisions": 21817,
+      "hundred_million": null,
+      "sha256": "f3f784eb15fb9472f34810c40a901b415825b16a8ecab841359fe97ad0eaf761"
+    },
+    {
+      "seed": 210010,
+      "score": 2354250,
+      "duration": "0:04:49.042",
+      "decisions": 17343,
+      "hundred_million": null,
+      "sha256": "5a8f5d4bbbad3b1fbac776aec448fb4b243e95b069af7865a4258b203674a9d0"
+    },
+    {
+      "seed": 210017,
+      "score": 5626500,
+      "duration": "0:08:20.983",
+      "decisions": 30059,
+      "hundred_million": null,
+      "sha256": "d9df8be34a11737bd2f8e1d87428479648234b2d7edf94d0a2bdabe027133da7"
+    },
+    {
+      "seed": 210016,
+      "score": 6596000,
+      "duration": "0:09:56.492",
+      "decisions": 35790,
+      "hundred_million": null,
+      "sha256": "6f2eb3c3a852b91b56cab78d98b8a3e3f8cd9e48e7946904f524b4f13e62b0a1"
+    },
+    {
+      "seed": 210002,
+      "score": 9929000,
+      "duration": "0:16:20.533",
+      "decisions": 58832,
+      "hundred_million": null,
+      "sha256": "1b9d7d6063e878a26100069e3ab6ab65de32ba7c80ee9af8e31a3a3e450b1e56"
+    },
+    {
+      "seed": 210005,
+      "score": 18193750,
+      "duration": "0:19:18.892",
+      "decisions": 69534,
+      "hundred_million": null,
+      "sha256": "360a07c8a3cccd241fa41c452b9700413620420430bb15520f862d3be99ff96e"
+    },
+    {
+      "seed": 210024,
+      "score": 18408000,
+      "duration": "0:19:08.967",
+      "decisions": 68938,
+      "hundred_million": null,
+      "sha256": "794f8e0579f22b366c8cf2bab24452daa0b1fa7a38f0a56fbe988e1fa38b6923"
+    },
+    {
+      "seed": 210068,
+      "score": 26732250,
+      "duration": "0:18:58.025",
+      "decisions": 68282,
+      "hundred_million": null,
+      "sha256": "3078cafdce2a03875737b49f439e16264b7657e781714f6c7f2be564944cc0b0"
+    },
+    {
+      "seed": 210697,
+      "score": 31137000,
+      "duration": "0:43:11.333",
+      "decisions": 155480,
+      "hundred_million": null,
+      "sha256": "0223bc04298363cf6ed7e821e309aa8bc281dc79d04f283e902ed29a48415f6c"
+    },
+    {
+      "seed": 211192,
+      "score": 35380500,
+      "duration": "0:38:42.308",
+      "decisions": 139339,
+      "hundred_million": null,
+      "sha256": "e5701c47eaf4d0268426d7d3f8e50df5558468b2d0e0cd443eca19a5f20ecbca"
+    },
+    {
+      "seed": 212597,
+      "score": 36563750,
+      "duration": "0:38:46.400",
+      "decisions": 139584,
+      "hundred_million": null,
+      "sha256": "c4fea82a4ff477a75141033a712c241939f5f82cdd1ef3b65374e25f65ec0ea0"
+    },
+    {
+      "seed": 213555,
+      "score": 55095250,
+      "duration": "1:01:52.800",
+      "decisions": 222768,
+      "hundred_million": null,
+      "sha256": "5ef149cd31d6a7c286cce9f4e26ac3fc80d56c3dbab5d2b7d0759a7367905268"
+    },
+    {
+      "seed": 217391,
+      "score": 72314750,
+      "duration": "1:02:44.792",
+      "decisions": 225888,
+      "hundred_million": null,
+      "sha256": "40a6640dffd1222f506991be074c713a215c116d00156cf8e2f8816c7988cb12"
+    },
+    {
+      "seed": 224956,
+      "score": 73515500,
+      "duration": "1:08:20.450",
+      "decisions": 246027,
+      "hundred_million": null,
+      "sha256": "de1c9c1354f355364e50190e0240f91301f13fc6c4c8eb043356687a8dbbc1d1"
+    },
+    {
+      "seed": 233866,
+      "score": 79944250,
+      "duration": "1:18:30.758",
+      "decisions": 282646,
+      "hundred_million": null,
+      "sha256": "4fddad2084964688dc891ed1c513e89bd0bc03fef89ec50be973352dbdc2c647"
+    },
+    {
+      "seed": 257213,
+      "score": 85213000,
+      "duration": "1:09:54.367",
+      "decisions": 251662,
+      "hundred_million": null,
+      "sha256": "b40414f13afcc7c001d091dfb1c9c9483373a6d0c7ff4dda18d40c3f0dccc5c4"
+    }
+  ]
+}

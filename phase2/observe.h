@@ -5,6 +5,9 @@
 #include <fstream>
 #include <iomanip>
 #include "phase2/display.h"
+#ifdef PINBALL_ALIGNMENT
+#include "phase23/inspect.h"
+#endif
 
 namespace observer {
 std::ofstream log_frames,log_sounds;
@@ -23,6 +26,9 @@ void init(){
         if(auto bmp=group->GetBitmap(0)) ids[bmp]=group->GroupId;
 #ifdef PINBALL_RENDER_AUDIT
     geometry::start(dir);
+#endif
+#ifdef PINBALL_ALIGNMENT
+    survey::read(pb::MainTable,dir,ids);
 #endif
 }
 std::string message(TTextBox* box){

@@ -4,18 +4,31 @@
 namespace scene22 {
 using C=ColorRgba;
 constexpr int width=1200,height=940;
-struct Piece {int w,h;std::vector<C> pixels;};
+struct Piece {int w,h,dx=0,dy=0;std::vector<C> pixels;};
 inline Piece pieces[542];
 inline std::unordered_map<gdrv_bitmap8*,int> ids;
 inline std::vector<C> frame(width*height,C::Black());
 inline bool active=false;
 inline SDL_Texture* texture=nullptr;
+#ifdef PINBALL_ALIGNMENT
+inline bool aligned=false;
+inline unsigned char occlusion[730*940];
+#endif
 
 inline void init(int style){
     active=style==3||style==4;
+    const char* pack=style==3?"../out22/restore.pack":"../out22/studio.pack";
+#ifdef PINBALL_ALIGNMENT
+    aligned=style==5;
+    active=active||aligned;
+    pack=aligned?"../out23/aligned.pack":"../out23/restore.pack";
+#endif
     if(!active)return;
-    std::ifstream file(style==3?"../out22/restore.pack":"../out22/studio.pack",std::ios::binary);
+    std::ifstream file(pack,std::ios::binary);
     if(!file)std::exit(42);
+#ifdef PINBALL_ALIGNMENT
+    if(aligned&&!file.read((char*)occlusion,sizeof(occlusion)))std::exit(42);
+#endif
     int meta[3],count=0;
     while(file.read((char*)meta,12)){
         int id=meta[0];
@@ -24,6 +37,13 @@ inline void init(int style){
         if(!bmp||bmp->Width*2!=meta[1]||bmp->Height*2!=meta[2])std::exit(44);
         ids[bmp]=id;
         auto &p=pieces[id];
+#ifdef PINBALL_ALIGNMENT
+        if(aligned){
+            int delta[2];
+            if(!file.read((char*)delta,8))std::exit(43);
+            p.dx=delta[0];p.dy=delta[1];
+        }
+#endif
         p.w=meta[1];p.h=meta[2];p.pixels.resize(p.w*p.h);
         if(!file.read((char*)p.pixels.data(),4*p.w*p.h))std::exit(45);
         count++;
@@ -49,12 +69,19 @@ inline bool underDeck(int x,int y){
 }
 inline void blend(int id,int x,int y,int limit=height,bool lowerBall=false){
     auto &p=pieces[id];
+    x+=p.dx;y+=p.dy;
     for(int j=std::max(-y,0);j<std::min(p.h,limit-y);j++){
         for(int i=std::max(-x,0);i<std::min(p.w,730-x);i++){
             auto src=p.pixels[p.w*j+i];
             int a=src.GetAlpha();
             if(!a)continue;
-            if(lowerBall && underDeck((i+x)/2,(j+y)/2))continue;
+            if(lowerBall){
+#ifdef PINBALL_ALIGNMENT
+                if(aligned){if(occlusion[(j+y)*730+i+x])continue;}
+                else
+#endif
+                if(underDeck((i+x)/2,(j+y)/2))continue;
+            }
             auto &dst=frame[(y+j)*width+x+i];
             if(a==255){dst=src;continue;}
             auto mix=[a](int l,int r){return (l*a+r*(255-a)+127)/255;};

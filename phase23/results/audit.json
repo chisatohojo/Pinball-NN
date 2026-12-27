@@ -1,0 +1,85 @@
+{
+  "images": 318,
+  "engineComponents": 343,
+  "engineStates": 454,
+  "registeredEdges": 1229,
+  "segments": 1235,
+  "planes": 20,
+  "observedImages": 280,
+  "observations": 18399390,
+  "ball": {
+    "deck": 1.062729988,
+    "upperSamples": 30711,
+    "counts": {
+      "1": 191060,
+      "2": 2199,
+      "4": 31031
+    },
+    "differences": 68,
+    "seen": {
+      "109": 70388,
+      "110": 16560,
+      "111": 90409,
+      "112": 32857,
+      "113": 11098,
+      "114": 2978
+    }
+  },
+  "ballRadius": 0.300000012,
+  "upperLevel": 1.062729988,
+  "depthMaskErrors": 0,
+  "adjustedStates": 40,
+  "byType": {
+    "bumper": {
+      "states": 24,
+      "beforeMax": 1.0829663714144275,
+      "afterMax": 0.3187701420183394
+    },
+    "rollover": {
+      "states": 3,
+      "beforeMax": 0.40527585867571225,
+      "afterMax": 0.2467600209960301
+    },
+    "indicator": {
+      "states": 3,
+      "beforeMax": 2.084618052337411,
+      "afterMax": 0.22123442885455621
+    },
+    "fuel": {
+      "states": 6,
+      "beforeMax": 2.8292185724479695,
+      "afterMax": 0.018657424735600364
+    },
+    "hyperspace": {
+      "states": 4,
+      "beforeMax": 20.978936258290567,
+      "afterMax": 0.006003161755686859
+    }
+  },
+  "minJacobian": 0.49452066624258406,
+  "tableOrigin": [
+    137,
+    2
+  ],
+  "camera": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    -0.9135450124740601,
+    0.40673699975013733,
+    3.791398048400879,
+    0,
+    -0.40673699975013733,
+    -0.9135450124740601,
+    24.67540168762207,
+    -400.0007019042969,
+    19.501306533813477,
+    4303.9697265625
+  ],
+  "principalPoint": [
+    183,
+    238
+  ]
+}

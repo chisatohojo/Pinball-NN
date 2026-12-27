@@ -188,8 +188,11 @@ def monitor():
     from phase2.progress import ROOT, locked, get
     from phase21.render import STATE
     from phase22 import progress
-    auto=not set(sys.argv).intersection(('--phase1','--phase2','--phase21','--phase22','--seeds'))
-    if '--seeds' in sys.argv or (auto and not locked() and progress.SEEDS.exists()
+    auto=not set(sys.argv).intersection(('--phase1','--phase2','--phase21','--phase22','--seeds','--phase23'))
+    if '--phase23' in sys.argv or (auto and not locked() and progress.SEEDS23.exists()
+         and get(progress.SEEDS23).get('updated',0)>max(get(progress.SEEDS).get('updated',0),get(progress.STATE).get('updated',0),get(STATE).get('now',0))):
+        progress.show(BG,FG,DIM,COLORS,duration,seeds=True,phase23=True)
+    elif '--seeds' in sys.argv or (auto and not locked() and progress.SEEDS.exists()
          and get(progress.SEEDS).get('updated',0)>max(get(progress.STATE).get('updated',0),get(STATE).get('now',0))):
         progress.show(BG,FG,DIM,COLORS,duration,seeds=True)
     elif '--phase22' in sys.argv or (auto and not locked() and progress.STATE.exists()

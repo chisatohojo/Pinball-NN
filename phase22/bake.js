@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path')
 const {root,images,depths,groups}=require('../phase2/dat')
 const {decode}=require('../phase2/extract')
 const {createCanvas}=require('../phase2/node_modules/@napi-rs/canvas')
-const dir=path.join(root,'out22')
+const dir=path.join(root,process.argv.includes('--for-23')?'out23':'out22')
 fs.mkdirSync(dir,{recursive:true})
 const env=fs.readFileSync(path.join(__dirname,'studio.lut'))
 const table=images.find(a=>a.id===107)
@@ -246,4 +246,8 @@ for(let variant of ['restore','studio']){
   fs.writeFileSync(path.join(dir,variant+'.pack'),Buffer.concat(chunks))
 }
 fs.writeFileSync(path.join(dir,'lenses.json'),JSON.stringify(lenses,null,2))
+if(process.argv.includes('--for-23')){
+  const windows=images.filter(a=>a.id>=139&&a.id<=142).map(a=>Buffer.from(lens(a,img(a),true)))
+  fs.writeFileSync(path.join(dir,'windows.rgba'),Buffer.concat(windows))
+}
 console.log(report.length,'images;',holes.map(h=>h.length),'socket pixels')

@@ -13,6 +13,8 @@ STATE=OUT/'progress.json'
 TITLE='Pinball-NN  /  Phase 2.2　描画調査'
 SEEDS=OUT/'seeds/progress.json'
 SEED_TITLE='Pinball-NN  /  F2　1億点チャレンジ'
+SEEDS23=BASE/'out23/seeds/progress.json'
+TITLE23='Pinball-NN  /  Phase 2.3　1億点チャレンジ'
 
 
 def update(stage,title,start,step,total=6,frames=0,limit=0):
@@ -20,18 +22,18 @@ def update(stage,title,start,step,total=6,frames=0,limit=0):
                     frames=frames,limit=limit,updated=time.time()))
 
 
-def launch(seeds=False):
+def launch(seeds=False,phase23=False):
     import ctypes
-    if ctypes.windll.user32.FindWindowW(None,SEED_TITLE if seeds else TITLE):return
+    if ctypes.windll.user32.FindWindowW(None,TITLE23 if phase23 else SEED_TITLE if seeds else TITLE):return
     exe=Path(sys.executable).with_name('pythonw.exe')
-    subprocess.Popen([exe if exe.exists() else sys.executable,BASE/'monitor.py','--seeds' if seeds else '--phase22'],
+    subprocess.Popen([exe if exe.exists() else sys.executable,BASE/'monitor.py','--phase23' if phase23 else '--seeds' if seeds else '--phase22'],
                      cwd=BASE,creationflags=subprocess.CREATE_NO_WINDOW)
 
 
-def show(bg,fg,dim,colors,clock,seeds=False):
+def show(bg,fg,dim,colors,clock,seeds=False,phase23=False):
     import tkinter as tk
     root=tk.Tk()
-    root.title(SEED_TITLE if seeds else TITLE)
+    root.title(TITLE23 if phase23 else SEED_TITLE if seeds else TITLE)
     screen=tk.Canvas(root,width=780,height=370,bg=bg,highlightthickness=0)
     screen.pack()
     def label(x,y,text,size=16,color=fg,anchor='w'):
@@ -40,7 +42,7 @@ def show(bg,fg,dim,colors,clock,seeds=False):
         screen.create_rectangle(28,y,750,y+10,width=0,fill='#29334d')
         screen.create_rectangle(28,y,28+722*min(1,done/max(n,1)),y+10,width=0,fill=color)
     def refresh():
-        d=get(SEEDS if seeds else STATE)
+        d=get(SEEDS23 if phase23 else SEEDS if seeds else STATE)
         screen.delete('all')
         stage=d.get('stage','wait')
         if stage=='running' and not alive(d['pid']):stage='error'
@@ -61,6 +63,7 @@ def show(bg,fg,dim,colors,clock,seeds=False):
             label(750,218,f"1億点到達　{d.get('hits',0)} 回",19,colors[0],'e')
             label(28,264,'処理経過　'+clock(elapsed)+'　　時間制限なし・ゲームオーバーまで',16,dim)
             label(28,306,'F2　完全復帰　/　CEM 32　/　第89世代　/　個体1',17)
+            if phase23:label(750,306,'seed 210000 ～ 309999',16,dim,'e')
             label(28,344,'この画面を閉じても試行は継続します。',14,dim)
             root.after(1000,refresh)
             return

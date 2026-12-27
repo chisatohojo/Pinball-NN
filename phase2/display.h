@@ -96,6 +96,9 @@ inline void initialize(const std::string& dir){
     }
 #ifdef PINBALL_RENDER_AUDIT
     if(live)style=3;
+#ifdef PINBALL_ALIGNMENT
+    if(live)style=5;
+#endif
     scene22::init(style);
     enhanced=style>=2;
 #endif
