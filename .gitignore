@@ -5,4 +5,5 @@ __pycache__/
 data/episode.*
 data/imgui_pb.ini
 out2/
+out21/
 node_modules/

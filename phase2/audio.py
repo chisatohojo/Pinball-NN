@@ -16,7 +16,7 @@ def source(folder):
                 for tick,group in (line.split() for line in f)],(stop-start)*RATE//60
 
 
-def effects(tags,output):
+def effects(tags,output,trace_root=OUT/'trace'):
     samples={}
     for key,name in read(OUT/'atlas/index.json')['wav'].items():
         path=BASE/'data'/name
@@ -25,7 +25,7 @@ def effects(tags,output):
             samples[int(key)]=np.frombuffer(f.readframes(f.getnframes()),'<i2').astype(np.float32)/32768
     sounds=[]
     for tag in tags:
-        events,total=source(OUT/'trace'/tag)
+        events,total=source(trace_root/tag)
         sounds.extend(events)
     sounds.sort()
     assert sounds

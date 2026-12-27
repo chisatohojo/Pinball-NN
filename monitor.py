@@ -185,8 +185,12 @@ def phase2_monitor():
 
 def monitor():
     import sys
-    from phase2.progress import ROOT
-    if '--phase1' not in sys.argv and (ROOT.exists() or '--phase2' in sys.argv):
+    from phase2.progress import ROOT, locked
+    from phase21.render import STATE
+    if '--phase21' in sys.argv or (STATE.exists() and '--phase1' not in sys.argv and '--phase2' not in sys.argv and not locked()):
+        from phase21.dashboard import show
+        show(BG,FG,DIM,COLORS,duration)
+    elif '--phase1' not in sys.argv and (ROOT.exists() or '--phase2' in sys.argv or '--auto' in sys.argv):
         phase2_monitor()
     else:
         phase1_monitor()

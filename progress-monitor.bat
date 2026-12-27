@@ -4,8 +4,8 @@ chcp 65001 >nul
 set PYTHONUTF8=1
 python -c "import sys;sys.exit(sys.version_info < (3,10))" >nul 2>&1
 if errorlevel 1 (
-    py -3 monitor.py --phase2 %*
+    py -3 monitor.py --auto %*
 ) else (
-    python monitor.py --phase2 %*
+    python monitor.py --auto %*
 )
 if errorlevel 1 pause

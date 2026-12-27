@@ -5,7 +5,7 @@
 #include <sstream>
 #include <cctype>
 
-// Presentation only. No writes to the DAT, depth buffers or game state.
+// Presentation only. No writes to the DAT or game state.
 namespace display {
 inline bool enabled=false, fixed=false, live=false;
 inline FILE* stream=nullptr;
@@ -31,12 +31,14 @@ inline void label(int x,int y,const std::string& s,ColorRgba color) {
         x+=bmp->Width+score::msg_fontp->GapWidth;
     }
 }
+#include "phase21/presentation.h"
 // Fit the existing bitmap glyphs without changing the lifetime or text of messages.
 inline void message(TTextBox* box) {
     auto x=box->OffsetX,y=box->OffsetY,w=box->Width,h=box->Height;
     for(int j=y;j<y+h;j++) std::fill_n(canvas.data()+W*j+x,w,ColorRgba::Black());
     if(!box->CurrentMessage || !box->CurrentMessage->Text)return;
-    auto color=ColorRgba(255,230,134,255);
+    auto color=enhanced?ColorRgba(255,242,180,255):ColorRgba(255,230,134,255);
+    const int gap=enhanced?3:1;
     for(int height=20;height>=7;--height){
         auto width=[=](unsigned char ch){
             auto b=score::msg_fontp->Chars[ch&127];
@@ -55,14 +57,14 @@ inline void message(TTextBox* box) {
                 lines.back()+=ch;used+=width(ch);
             }
         }
-        if(int(lines.size())*(height+1)>h)continue;
+        if(int(lines.size())*(height+gap)-gap+1>h)continue;
         for(auto& line:lines){
             int off=0;
             for(unsigned char ch:line){
                 if(width(ch)>1)glyph(x+off,y,ch&127,width(ch)-1,height,color,canvas.data(),W);
                 off+=width(ch);
             }
-            y+=height+1;
+            y+=height+gap;
         }
         break;
     }
@@ -75,7 +77,10 @@ inline void initialize(const std::string& dir){
         std::ifstream settings(dir+"draw.txt");
         if(!settings) return;
         directory=dir;
-        settings>>fixed>>start>>stop;
+        int style=0;
+        settings>>style>>start>>stop;
+        fixed=style!=0;
+        enhanced=style==2;
         int f;
         while(settings>>f) shots.insert(f);
         audit.open(dir+"draw.log");
@@ -107,7 +112,7 @@ inline void initialize(const std::string& dir){
         // Palette 255 forces pure white. For noisy metal only, resolve those samples
         // from the median brightness of covered, non-white neighbours.
         for(int id=372;id<=508;++id){
-            if(id>428 && id<469) continue;
+            if(id>428 && id<469 && (!enhanced || id<432)) continue;
             auto b=pb::record_table->GetBitmap(id);
             if(!b) continue;
             auto p=b->BmpBufPtr1;
@@ -127,6 +132,8 @@ inline void initialize(const std::string& dir){
                     p[k]=choices[choices.size()/2];count++;
                 }
             }
+            if(enhanced && (id<=468 || (id>=473 && id<=480)))soften(id,b);
+            if(enhanced && id>=473 && id<=480)fit_shaft(id,b,table,audit);
             audit<<"palette "<<id<<" "<<count<<"\n";
         }
     }
@@ -154,7 +161,8 @@ inline void present(int tick,int held,TPinballTable* t){
         ColorRgba white(228,234,240,255),yellow(255,222,111,255),off(119,130,143,255);
         char timer[16];
         std::snprintf(timer,sizeof(timer),"%02d:%02d",tick/7200,tick/120%60);
-        label(405,86,"TIME",white);label(494,86,timer,yellow);
+        label(405,86,"TIME",white);
+        if(!enhanced)label(494,86,timer,yellow);
         label(405,117,"L",held&1?yellow:off);label(421,117,held&1?"ON":"--",held&1?yellow:off);
         label(499,117,"R",held&2?yellow:off);label(516,117,held&2?"ON":"--",held&2?yellow:off);
         label(405,154,"BALL",white);
@@ -169,6 +177,7 @@ inline void present(int tick,int held,TPinballTable* t){
         for(int y=197;y<219;y++) std::fill_n(canvas.data()+W*y+433,135,ColorRgba::Black());
         int x=568-15*int(score.size());
         for(char ch:score){glyph(x+1,197,ch,13,22,yellow,canvas.data(),W);x+=15;}
+        if(enhanced)clock_and_score(tick,t,yellow);
     }
     if(shots.count(number)){
         std::ofstream file(directory+std::to_string(number)+".bgra",std::ios::binary);

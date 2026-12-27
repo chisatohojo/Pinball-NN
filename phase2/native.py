@@ -13,12 +13,15 @@ EXE = BUILD/'phase2.exe'
 FIELDS = 'score ticks moving shots presses ended left right deny_l deny_r held_l held_r'.split()
 
 
-def build(telemetry=False):
+def build(telemetry=False, endurance=False, post=False):
     prepare()
     output = BUILD/'observe.exe' if telemetry else EXE
     sources = [Path(__file__), HERE/'gate.h', BUILD/'winmain.cpp', BASE/'agent.h']
     if telemetry:
-        sources += [HERE/'observe.h', HERE/'events.cpp.in', HERE/'display.h', HERE/'events.py']
+        sources += [HERE/'observe.h', HERE/'events.cpp.in', HERE/'display.h', HERE/'events.py',BASE/'phase21/presentation.h']
+    if endurance:
+        output=BUILD/('marathon-end.exe' if post else 'marathon-video.exe' if telemetry else 'marathon.exe')
+        sources += list((BASE/'phase21').glob('*.h'))+[BASE/'phase21/instrument.py']
     if output.exists() and max(p.stat().st_mtime for p in sources) < output.stat().st_mtime:
         return output
     def replace(s, a, b):
@@ -52,6 +55,9 @@ def build(telemetry=False):
         agent=replace(agent,'    auto& out=std::cout;', '    display::finish();\n    auto& out=std::cout;')
         from phase2.events import instrument
         objects = instrument(flags,objects)
+    if endurance:
+        from phase21.instrument import extend
+        agent,objects=extend(agent,replace,flags,objects,telemetry,post)
     main = replace((BUILD/'winmain.cpp').read_text(encoding='utf8'),'#include "agent.h"',agent)
     cpp = output.with_suffix('.cpp')
     cpp.write_text(main,encoding='utf8')
@@ -73,7 +79,8 @@ def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600,watch=False):
         env.pop('CADET_HEADLESS',None)
         args.append('-watch')
     p=sp.run(args,cwd=GAME,env=env,input=req.encode(),capture_output=True,
-             timeout=7200 if trace_dir or watch else 120,creationflags=sp.CREATE_NO_WINDOW)
+             timeout=None if seconds==0 else (7200 if trace_dir or watch else 120),
+             creationflags=sp.CREATE_NO_WINDOW)
     if watch and p.returncode==15:
         raise SystemExit(0)
     if p.returncode or b'RESULT ' not in p.stdout:

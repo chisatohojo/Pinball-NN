@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinball-NN 2.1　完全復帰制限の耐久試験</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 4vw 64px;max-width:1460px;background:#0b121e;color:#f0f5fc;font:16px/1.75 "Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+header,.tools{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+header{border-bottom:1px solid #293746;padding:19px 0;color:#aabed7;letter-spacing:.045em;font-size:14px}
+header b{color:#62dbca;font-size:18px}
+a{color:#9fcafd;text-underline-offset:4px}
+h1{font-size:clamp(24px,3.1vw,43px);margin:24px 0 12px;line-height:1.3}
+h2{margin:34px 0 14px;font-size:23px}p{color:#b2c2d7;margin:12px 0 18px}b{color:#fff}
+.metrics{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr;gap:1px;background:#26374a;border:1px solid #26374a;margin:22px 0}
+.metrics div{background:#101927;padding:12px 20px;color:#a4bbce;font-size:14px}
+.metrics strong{color:#fff;font:600 clamp(18px,2vw,31px)/1.45 Consolas,monospace;display:block}
+.metrics div:first-child strong{color:#ffdb8b}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 286px;align-items:start;gap:20px}
+video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+nav{display:grid;gap:6px}nav a,.links a{display:block;background:#142132;border:1px solid #30425b;border-radius:5px;color:#d1e4fa;padding:8px 14px;text-decoration:none}
+nav a[aria-current],nav a:hover,.links a:hover{border-color:#54cfbf;background:#113233;color:#85efdb}
+.tools{padding:12px 0;color:#adbdce;font-size:14px}
+img{width:100%;display:block}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}
+th,td{border-bottom:1px solid #2c3e52;padding:8px 18px}th{font-weight:500;color:#afd1e8}th:first-child{text-align:left}
+.scroll{overflow:auto}.links{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+@media(max-width:950px){.viewer{grid-template-columns:1fr}nav,.metrics{grid-template-columns:1fr 1fr}nav a{font-size:13px;padding:8px}.metrics div{padding:10px}th,td{padding:8px}}
+</style>
+<header><b>Pinball-NN　/　2.1</b><span>Open Cadet　・　F2 完全復帰制限　・　CEM 32</span></header>
+<h1>60分の上限を外すと、どこまで続くか</h1>
+<p>第89世代の個体1を同じシード 10178 で再生。60分時点で 60,415,250 点を再現し、さらに4分48秒で 5,293,250 点を獲得しました。</p>
+<section class="metrics">
+<div>最終得点<strong>65,708,500</strong>1億点まで 34,291,500 点</div>
+<div>ゲーム内時間<strong>1:04:48.333</strong>全 233,300 判断</div>
+<div>ミッション達成<strong>14 回</strong>最高階級　少佐</div>
+<div>受理押下 / 秒<strong>1.746 回</strong>左 3,790　右 2,998</div>
+</section>
+<section class="viewer">
+<div><video id="player" preload="metadata" controls playsinline poster="images/record-1080.png" src="media/full.mp4"></video>
+<div class="tools"><span>1920 × 1080　60 fps　H.264　効果音のみ</span><a id="original" href="media/full.mp4">選択した動画を直接開く</a></div></div>
+<nav aria-label="映像を選択">@PLAYLIST@</nav>
+</section>
+<p id="caption">全編は開始から最終得点が確定するまでのノーカットです。</p>
+<h2>得点の推移</h2>
+<a href="curve.svg"><img src="curve.svg" alt="得点推移。1,000万点ごとの到達と各ボールの開始位置"></a>
+<p>点は1,000万点ごとの初到達、縦の破線はボール番号が変わった時刻です。5,000万点と少佐昇進は同じ49分04.575秒に記録されました。</p>
+<div class="scroll"><table><thead><tr><th>表示番号</th><th>生存時間</th><th>獲得点</th><th>累積得点</th></tr></thead><tbody>@BALLS@</tbody></table></div>
+<p>生存時間は追加球やセーブを含む各ボール番号の区間です。最終球は左右のフリッパーの間から落下。残球と追加球がなく、クラッシュボーナス25,000点が加算されて終了しました。</p>
+<div class="links"><a href="../phase21/results/drains.csv">全27回の落下</a><a href="../phase21/results/missions.csv">ミッション達成記録</a><a href="../phase21/results/goals.csv">到達時刻</a><a href="../phase21/results/scores.csv">得点データ</a><a href="../phase21/results/replay.json.gz">モデルと全操作</a></div>
+<h2>表示補正の比較　60分時点</h2>
+<a href="images/comparison.png"><img src="images/comparison.png" loading="lazy" alt="左がPhase 2.0、右がPhase 2.1"></a>
+<p>左がPhase 2.0、右がPhase 2.1です。元の素材のまま金属面の点状ノイズ、発射装置の軸の表示範囲、ミッションの行間、時計、スコアの桁区切りを補正しました。</p>
+<h2>編集用の静止画と透過PNG</h2>
+<div class="links">@IMAGES@</div>
+<script>
+const player=document.getElementById('player'),items=document.querySelectorAll('nav a')
+items[0].setAttribute('aria-current','true')
+for(const item of items)item.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ for(const a of items)a.removeAttribute('aria-current')
+ item.setAttribute('aria-current','true')
+ player.removeAttribute('poster')
+ player.src=item.href
+ document.getElementById('original').href=item.href
+ document.getElementById('caption').textContent=item.href.endsWith('full.mp4')?'全編は開始から最終得点が確定するまでのノーカットです。':item.href.endsWith('ending.mp4')?'終了前20秒と終了後8秒。終了後は操作を止め、エンジンの演出のみを記録しています。':item.href.endsWith('limits.mp4')?'Phase 2.0の比較映像です。同じPhase 1モデル・同じ初期条件で、再押下制限のみが異なります。':'20秒の映像です。12秒付近で目標点に到達します。'
+ player.play().catch(()=>{})
+}
+</script>
+</html>

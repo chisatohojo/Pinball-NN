@@ -1,0 +1,435 @@
+{
+  "replay": {
+    "score": 65708500,
+    "ticks": 466600,
+    "moving": 428917,
+    "shots": 54,
+    "presses": 6702,
+    "ended": 1,
+    "left": 3790,
+    "right": 2998,
+    "deny_l": 1927,
+    "deny_r": 1050,
+    "held_l": 26914,
+    "held_r": 30606,
+    "seed": 10178,
+    "seconds": 0
+  },
+  "duration": "1:04:48.333",
+  "hour": {
+    "score": 60415250,
+    "ticks": 432000,
+    "moving": 395749,
+    "shots": 52,
+    "presses": 6290,
+    "ended": 0,
+    "left": 3583,
+    "right": 2792,
+    "deny_l": 1823,
+    "deny_r": 981,
+    "held_l": 24883,
+    "held_r": 28266
+  },
+  "decisions": 233300,
+  "presses_per_second": 1.745735,
+  "rank": 5,
+  "rank_at": "0:49:04.575",
+  "goals": [
+    {
+      "goal": 10000000,
+      "score": 10080750,
+      "tick": 76766,
+      "time": "0:10:39.717"
+    },
+    {
+      "goal": 20000000,
+      "score": 20000000,
+      "tick": 132352,
+      "time": "0:18:22.933"
+    },
+    {
+      "goal": 30000000,
+      "score": 30001500,
+      "tick": 212804,
+      "time": "0:29:33.367"
+    },
+    {
+      "goal": 40000000,
+      "score": 40769500,
+      "tick": 304883,
+      "time": "0:42:20.692"
+    },
+    {
+      "goal": 50000000,
+      "score": 51092250,
+      "tick": 353349,
+      "time": "0:49:04.575"
+    },
+    {
+      "goal": 60000000,
+      "score": 60202500,
+      "tick": 425960,
+      "time": "0:59:09.667"
+    }
+  ],
+  "hundred_million": null,
+  "balls": [
+    {
+      "number": 1,
+      "begin": 0,
+      "end": 232210,
+      "duration": "0:32:15.083",
+      "points": 31528750,
+      "score": 31528750
+    },
+    {
+      "number": 2,
+      "begin": 232210,
+      "end": 444431,
+      "duration": "0:29:28.508",
+      "points": 29716750,
+      "score": 61245500
+    },
+    {
+      "number": 3,
+      "begin": 444431,
+      "end": 466600,
+      "duration": "0:03:04.742",
+      "points": 4463000,
+      "score": 65708500
+    }
+  ],
+  "drains": [
+    {
+      "number": 1,
+      "ball": 1,
+      "tick": 17453,
+      "at": "0:02:25.442",
+      "interval": "0:02:25.442",
+      "kind": "セーブ",
+      "score": 1051500
+    },
+    {
+      "number": 2,
+      "ball": 1,
+      "tick": 19210,
+      "at": "0:02:40.083",
+      "interval": "0:00:14.642",
+      "kind": "セーブ",
+      "score": 1319000
+    },
+    {
+      "number": 3,
+      "ball": 1,
+      "tick": 54152,
+      "at": "0:07:31.267",
+      "interval": "0:04:51.183",
+      "kind": "セーブ",
+      "score": 6437500
+    },
+    {
+      "number": 4,
+      "ball": 1,
+      "tick": 64724,
+      "at": "0:08:59.367",
+      "interval": "0:01:28.100",
+      "kind": "追加球",
+      "score": 8035000
+    },
+    {
+      "number": 5,
+      "ball": 1,
+      "tick": 109479,
+      "at": "0:15:12.325",
+      "interval": "0:06:12.958",
+      "kind": "セーブ",
+      "score": 15925000
+    },
+    {
+      "number": 6,
+      "ball": 1,
+      "tick": 141243,
+      "at": "0:19:37.025",
+      "interval": "0:04:24.700",
+      "kind": "追加球",
+      "score": 22034250
+    },
+    {
+      "number": 7,
+      "ball": 1,
+      "tick": 154203,
+      "at": "0:21:25.025",
+      "interval": "0:01:48.000",
+      "kind": "追加球",
+      "score": 22513500
+    },
+    {
+      "number": 8,
+      "ball": 1,
+      "tick": 162542,
+      "at": "0:22:34.517",
+      "interval": "0:01:09.492",
+      "kind": "追加球",
+      "score": 22774500
+    },
+    {
+      "number": 9,
+      "ball": 1,
+      "tick": 184344,
+      "at": "0:25:36.200",
+      "interval": "0:03:01.683",
+      "kind": "セーブ",
+      "score": 26914000
+    },
+    {
+      "number": 10,
+      "ball": 1,
+      "tick": 191616,
+      "at": "0:26:36.800",
+      "interval": "0:01:00.600",
+      "kind": "追加球",
+      "score": 28525500
+    },
+    {
+      "number": 11,
+      "ball": 1,
+      "tick": 194582,
+      "at": "0:27:01.517",
+      "interval": "0:00:24.717",
+      "kind": "追加球",
+      "score": 28598500
+    },
+    {
+      "number": 12,
+      "ball": 1,
+      "tick": 204543,
+      "at": "0:28:24.525",
+      "interval": "0:01:23.008",
+      "kind": "追加球",
+      "score": 29718750
+    },
+    {
+      "number": 13,
+      "ball": 1,
+      "tick": 214177,
+      "at": "0:29:44.808",
+      "interval": "0:01:20.283",
+      "kind": "追加球",
+      "score": 30168500
+    },
+    {
+      "number": 14,
+      "ball": 1,
+      "tick": 216652,
+      "at": "0:30:05.433",
+      "interval": "0:00:20.625",
+      "kind": "追加球",
+      "score": 30215000
+    },
+    {
+      "number": 15,
+      "ball": 1,
+      "tick": 232210,
+      "at": "0:32:15.083",
+      "interval": "0:02:09.650",
+      "kind": "通常球",
+      "score": 31528750
+    },
+    {
+      "number": 16,
+      "ball": 2,
+      "tick": 255391,
+      "at": "0:35:28.258",
+      "interval": "0:03:13.175",
+      "kind": "追加球",
+      "score": 33481250
+    },
+    {
+      "number": 17,
+      "ball": 2,
+      "tick": 280649,
+      "at": "0:38:58.742",
+      "interval": "0:03:30.483",
+      "kind": "セーブ",
+      "score": 36295250
+    },
+    {
+      "number": 18,
+      "ball": 2,
+      "tick": 319329,
+      "at": "0:44:21.075",
+      "interval": "0:05:22.333",
+      "kind": "セーブ",
+      "score": 44052750
+    },
+    {
+      "number": 19,
+      "ball": 2,
+      "tick": 325454,
+      "at": "0:45:12.117",
+      "interval": "0:00:51.042",
+      "kind": "セーブ",
+      "score": 44364750
+    },
+    {
+      "number": 20,
+      "ball": 2,
+      "tick": 345905,
+      "at": "0:48:02.542",
+      "interval": "0:02:50.425",
+      "kind": "セーブ",
+      "score": 48940750
+    },
+    {
+      "number": 21,
+      "ball": 2,
+      "tick": 354289,
+      "at": "0:49:12.408",
+      "interval": "0:01:09.867",
+      "kind": "追加球",
+      "score": 51126750
+    },
+    {
+      "number": 22,
+      "ball": 2,
+      "tick": 364964,
+      "at": "0:50:41.367",
+      "interval": "0:01:28.958",
+      "kind": "追加球",
+      "score": 51440500
+    },
+    {
+      "number": 23,
+      "ball": 2,
+      "tick": 375803,
+      "at": "0:52:11.692",
+      "interval": "0:01:30.325",
+      "kind": "追加球",
+      "score": 53061500
+    },
+    {
+      "number": 24,
+      "ball": 2,
+      "tick": 391142,
+      "at": "0:54:19.517",
+      "interval": "0:02:07.825",
+      "kind": "追加球",
+      "score": 54614500
+    },
+    {
+      "number": 25,
+      "ball": 2,
+      "tick": 422981,
+      "at": "0:58:44.842",
+      "interval": "0:04:25.325",
+      "kind": "追加球",
+      "score": 59125250
+    },
+    {
+      "number": 26,
+      "ball": 2,
+      "tick": 444431,
+      "at": "1:01:43.592",
+      "interval": "0:02:58.750",
+      "kind": "通常球",
+      "score": 61245500
+    },
+    {
+      "number": 27,
+      "ball": 3,
+      "tick": 466600,
+      "at": "1:04:48.333",
+      "interval": "0:03:04.742",
+      "kind": "通常球",
+      "score": 65708500
+    }
+  ],
+  "missions": [
+    {
+      "tick": 36669,
+      "time": "0:05:05.575",
+      "name": "PracticeMission",
+      "score": 4724750
+    },
+    {
+      "tick": 50605,
+      "time": "0:07:01.708",
+      "name": "PracticeMission",
+      "score": 6126000
+    },
+    {
+      "tick": 62201,
+      "time": "0:08:38.342",
+      "name": "PracticeMission",
+      "score": 7265500
+    },
+    {
+      "tick": 76766,
+      "time": "0:10:39.717",
+      "name": "RescueMission",
+      "score": 10080750
+    },
+    {
+      "tick": 86745,
+      "time": "0:12:02.875",
+      "name": "AlienMenace",
+      "score": 12380500
+    },
+    {
+      "tick": 103651,
+      "time": "0:14:23.758",
+      "name": "RescueMission",
+      "score": 14646750
+    },
+    {
+      "tick": 116333,
+      "time": "0:16:09.442",
+      "name": "BugHunt",
+      "score": 16821250
+    },
+    {
+      "tick": 127693,
+      "time": "0:17:44.108",
+      "name": "AlienMenace",
+      "score": 18510500
+    },
+    {
+      "tick": 138842,
+      "time": "0:19:17.017",
+      "name": "AlienMenace",
+      "score": 21654750
+    },
+    {
+      "tick": 182295,
+      "time": "0:25:19.125",
+      "name": "StrayComet",
+      "score": 26787000
+    },
+    {
+      "tick": 330671,
+      "time": "0:45:55.592",
+      "name": "BlackHoleThreat",
+      "score": 46974500
+    },
+    {
+      "tick": 353349,
+      "time": "0:49:04.575",
+      "name": "CosmicPlague",
+      "score": 51092250
+    },
+    {
+      "tick": 414492,
+      "time": "0:57:34.100",
+      "name": "StrayComet",
+      "score": 58485000
+    },
+    {
+      "tick": 457323,
+      "time": "1:03:31.025",
+      "name": "StrayComet",
+      "score": 64048750
+    }
+  ],
+  "frames_sha256": "43d3f617bd8f640080ada22d42db0488f8f84e890835577ccd2805eedbf61938",
+  "cause": "第3球が左右フリッパーの間から落下。追加球・残球ともに0。"
+}
