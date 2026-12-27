@@ -1,0 +1,93 @@
+"""Separate Phase 2 executable. Use the original engine, game loop and controller."""
+from pathlib import Path
+import os
+import subprocess as sp
+import hashlib
+
+from runner import prepare, GAME
+from setup_ai import BASE, BUILD, ENGINE
+
+SRC = ENGINE/'SpaceCadetPinball'
+HERE = BASE/'phase2'
+OUT = BASE/'out2'
+EXE = BUILD/'phase2.exe'
+FIELDS = 'score ticks moving shots presses ended left right deny_l deny_r held_l held_r'.split()
+
+
+def build(telemetry=False):
+    prepare()
+    output = BUILD/'observe.exe' if telemetry else EXE
+    sources = [Path(__file__), HERE/'gate.h', BUILD/'winmain.cpp', BASE/'agent.h']
+    if telemetry:
+        sources += [HERE/'observe.h', HERE/'events.cpp.in']
+    if output.exists() and max(p.stat().st_mtime for p in sources) < output.stat().st_mtime:
+        return output
+    def replace(s, a, b):
+        if s.count(a)!=1:
+            raise RuntimeError(a)
+        return s.replace(a,b)
+    agent = (BASE/'agent.h').read_text(encoding='utf8')
+    agent = replace(agent,'#pragma once','#include "phase2/gate.h"')
+    agent = replace(agent,'    std::string actions;', '''    int rule;
+    if (!(in>>rule) || rule<0 || rule>2) return 17;
+    Gate gate(rule);''')
+    agent = replace(agent,"            actions.push_back(char('0'+action));",
+                    '            action = gate.filter(tick,action,held,l->CurrentAngle,r->CurrentAngle);')
+    agent = replace(agent,'    out<<"ACTIONS "<<actions<<std::endl;', '    gate.report(out);')
+    compiler = BUILD/'llvm/bin/clang++.exe'
+    flags = [compiler,'-std=c++17','-O3','-DNDEBUG','-ffp-contract=off','-I',BASE,'-I',SRC]
+    libs = []
+    for name in ['SDL2','SDL2_mixer']:
+        package = BUILD/name/'x86_64-w64-mingw32'
+        flags += ['-I',package/'include/SDL2']
+        libs.append(package/'lib'/f'lib{name}.dll.a')
+    objects = [BUILD/(s.stem+'.o') for s in SRC.glob('*.cpp') if s.stem!='winmain']
+    if telemetry:
+        agent = replace(agent,'namespace cadet_ai {','#include "phase2/observe.h"\nnamespace cadet_ai {')
+        agent = replace(agent,'    std::srand(seed);','    observer::init();\n    std::srand(seed);')
+        agent = replace(agent,'        ++tick;', '''        ++tick;
+        if (tick%2==0 || pb::game_mode!=GameModes::InGame) observer::frame(t,tick,held,gate.trace.back());''')
+        from phase2.events import instrument
+        objects = instrument(flags,objects)
+    main = replace((BUILD/'winmain.cpp').read_text(encoding='utf8'),'#include "agent.h"',agent)
+    cpp = output.with_suffix('.cpp')
+    cpp.write_text(main,encoding='utf8')
+    sp.run([*flags,'-static',cpp,*objects,*libs,'-limm32','-o',output],check=True)
+    return output
+
+
+def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600):
+    req=' '.join(map(str,[seed,seconds,0,len(weights)//8,*weights,int(rule[1])]))
+    env=dict(os.environ,SDL_VIDEODRIVER='dummy',CADET_HEADLESS='1')
+    if trace_dir:
+        trace_dir.mkdir(parents=True,exist_ok=True)
+        env['TRACE_DIR']=str(trace_dir)
+    p=sp.run([exe,'-noaudio','-sw'],cwd=GAME,env=env,input=req.encode(),capture_output=True,
+             timeout=120,creationflags=sp.CREATE_NO_WINDOW)
+    if p.returncode or b'RESULT ' not in p.stdout:
+        raise RuntimeError((p.returncode,seed,p.stdout[:500],p.stderr[:500]))
+    lines=p.stdout.split(b'RESULT ')[1].splitlines()
+    row=dict(zip(FIELDS,map(int,lines[0].split()+lines[1].split()[1:]),strict=True),seed=seed,seconds=seconds)
+    trace=lines[2].split()[1]
+    if not row['shots'] or row['moving']<12 or len(trace)!=(row['ticks']+1)//2 or not (row['ended'] or row['ticks']==120*seconds):
+        raise RuntimeError(row)
+    return row,trace
+
+
+def split(trace):
+    return {name:trace.translate(bytes(((v-65)>>shift & 3)+48 for v in range(256))).decode()
+            for name,shift in [('requested',2),('actions',0)]}
+
+
+def verify(model, **kwargs):
+    row,trace=play(model.get('rule','F0'),model['weights'],model['replay']['seed'],**kwargs)
+    if (any(row[k]!=v for k,v in model['replay'].items())
+            or any(model.get(k,v)!=v for k,v in split(trace).items())):
+        raise RuntimeError(f"replay mismatch: {row} vs {model['replay']}")
+    return row
+
+
+if __name__=='__main__':
+    from runner import read
+    build()
+    print(verify(read(BASE/'highlights/best.json')))

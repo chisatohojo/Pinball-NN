@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 data/episode.*
 data/imgui_pb.ini
+out2/
+node_modules/

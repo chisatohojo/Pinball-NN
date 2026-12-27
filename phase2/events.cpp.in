@@ -1,0 +1,3 @@
+// Mirror the original sound trigger without opening a mixer or changing duration.
+    extern void log_sound(int);
+    log_sound(sound_list[soundIndex].GroupIndex);
