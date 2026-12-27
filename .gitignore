@@ -1,0 +1,6 @@
+build/
+runs/
+__pycache__/
+*.pyc
+data/episode.*
+data/imgui_pb.ini

@@ -1,0 +1,3 @@
+reference/** -text
+data/** -text
+*.cmd text eol=crlf
