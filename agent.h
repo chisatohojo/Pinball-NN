@@ -4,7 +4,7 @@
 #include "TFlipper.h"
 #include "TFlipperEdge.h"
 #include "policy.h"
-#include <fstream>
+#include <iostream>
 #include <random>
 
 namespace cadet_ai {
@@ -34,12 +34,15 @@ inline void keys(TPinballTable* t, int before, int after) {
     if ((before^after)&2) t->Message((after&2)?M::RightFlipperInputPressed:M::RightFlipperInputReleased,pb::time_now);
 }
 inline int play(SDL_Window* window, SDL_Renderer* renderer, bool watch) {
-    std::ifstream in("episode.in");
+    auto& in=std::cin;
     unsigned seed;
     int seconds, mode;
     Policy net;
-    if (!(in>>seed>>seconds>>mode) || seconds<1 || seconds>3600 || pb::FullTiltMode) return 11;
-    for (auto& v:net.w) if (!(in>>v) || !std::isfinite(v)) return 12;
+    if (!(in>>seed>>seconds>>mode>>net.hidden) || seconds<1 || seconds>3600 || pb::FullTiltMode) return 11;
+    if (net.hidden!=8 && net.hidden!=16 && net.hidden!=32) return 12;
+    for (int i=0; i<=8*net.hidden; ++i)
+        if (!(in>>net.w[i]) || !std::isfinite(net.w[i])) return 12;
+    std::string actions;
     std::mt19937 randomAction(seed);
     std::srand(seed);
     pb::replay_level(false);
@@ -76,6 +79,7 @@ inline int play(SDL_Window* window, SDL_Renderer* renderer, bool watch) {
         if (ball->ActiveFlag && !atLauncher && ball->Speed>1.0f) ++moving;
         if (tick%2==0) {
             int action=mode==1 ? int(randomAction()&3u) : decide(net,ball,l,r);
+            actions.push_back(char('0'+action));
             if (action & ~held) ++presses;
             keys(t,held,action);
             held=action;
@@ -93,9 +97,9 @@ inline int play(SDL_Window* window, SDL_Renderer* renderer, bool watch) {
             std::this_thread::sleep_until(start+std::chrono::microseconds(1000000LL*tick/hz));
         }
     }
-    std::ofstream out("episode.out");
-    out<<(1000000000LL*t->CurScoreE9+t->CurScore)<<' '<<tick<<' '<<moving<<' '<<shots<<' '<<presses<<' '<<(pb::game_mode==GameModes::GameOver)<<'\n';
-    out.close();
+    auto& out=std::cout;
+    out<<"\nRESULT "<<(1000000000LL*t->CurScoreE9+t->CurScore)<<' '<<tick<<' '<<moving<<' '<<shots<<' '<<presses<<' '<<(pb::game_mode==GameModes::GameOver)<<'\n';
+    out<<"ACTIONS "<<actions<<std::endl;
     return out?0:16;
 }
 }
