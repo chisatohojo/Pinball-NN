@@ -19,6 +19,13 @@ ENGINE_INFO = {}
 def prepare():
     if not (GAME / 'PINBALL.DAT').is_file() or (GAME / 'CADET.DAT').exists():
         raise RuntimeError('Expected only Open Cadet in data/')
+    # loader.cpp uses the WAV lengths for timers even with -noaudio.
+    digest = hashlib.sha256()
+    for wav in sorted(GAME.glob('*.wav')):
+        digest.update(wav.name.encode())
+        digest.update(wav.read_bytes())
+    if digest.hexdigest() != 'e2d30adafe064dbd2af28e12b245ef1a502a0eff9ae20194df23b6ddc3d10fd8':
+        raise RuntimeError('Open Cadet WAV data changed. Restore the original data/ files.')
     RUNS.mkdir(exist_ok=True)
     if (not EXE.exists() or any((BASE / name).stat().st_mtime > EXE.stat().st_mtime
                                 for name in ('agent.h', 'policy.h', 'setup_ai.py'))
