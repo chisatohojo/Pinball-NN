@@ -33,7 +33,7 @@ struct Movie {
     static constexpr COLORREF dim=RGB(146,170,201), bright=RGB(75,241,201);
     bool open() {
         pipe=_popen("encoder.exe -loglevel error -y -f rawvideo -pixel_format bgra "
-                    "-video_size 768x432 -framerate 60 -i - -an -c:v libx264 -threads 4 "
+                    "-video_size 768x432 -framerate 60 -i - -an -vf tpad=stop_mode=clone:stop_duration=3 -c:v libx264 -threads 4 "
                     "-preset ultrafast -crf 15 -pix_fmt yuv420p -movflags +faststart replay.mp4","wb");
         log=fopen("timeline.csv","w");
         if (!pipe || !log) return false;
@@ -86,7 +86,7 @@ struct Movie {
         GdiFlush();
         for (int y=0;y<416;++y)
             memcpy((uint32_t*)pixels+(8+y)*W+8,v->BmpBufPtr1+y*600,600*4);
-        fprintf(log,"%d,%d,%d,%d,%d\n",tick/2-1,tick,score,held&1,held>>1);
+        fprintf(log,"%d,%d,%d,%d,%d\n",(tick-1)/2,tick,score,held&1,held>>1);
         return fwrite(pixels,4,W*H,pipe)==W*H;
     }
     bool finish() {

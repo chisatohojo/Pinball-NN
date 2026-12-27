@@ -1,5 +1,6 @@
 """Render a stored NN policy offline and publish the movie only after exact verification."""
 import argparse
+import csv
 import os
 from pathlib import Path
 import shutil
@@ -31,7 +32,10 @@ def renderer():
     while (tick<hz''')
     agent = agent.replace('        ++tick;', '''        ++tick;
         if (tick%2==0 && !movie.frame(tick,t->CurScore,held)) return 22;''')
-    agent = agent.replace('    auto& out=', '    if (!movie.finish()) return 23;\n    auto& out=')
+    # Game over can award points on the odd 120 Hz tick between two video frames.
+    agent = agent.replace('    auto& out=', '''    if (tick%2 && !movie.frame(tick,t->CurScore,held)) return 22;
+    if (!movie.finish()) return 23;
+    auto& out=''')
     main = (BUILD/'winmain.cpp').read_text(encoding='utf-8').replace('#include "agent.h"',agent)
     (VIDEO/'main.cpp').write_text(main,encoding='utf-8')
     compiler = BUILD/'llvm/bin/clang++.exe'
@@ -71,6 +75,16 @@ def export(path):
         if (values != [row[k] for k in ['score','ticks','moving','shots','presses','ended']]
                 or out[1].split()[1].decode()!=model['actions']):
             raise RuntimeError(f'Replay diverged: {values}, expected {row}')
+        with (work/'timeline.csv').open() as stream:
+            timeline = csv.DictReader(stream)
+            frame = None
+            for i, frame in enumerate(timeline):
+                if (int(frame['frame']) != i or i >= len(model['actions']) or
+                        int(frame['left']) + 2*int(frame['right']) != int(model['actions'][i])):
+                    raise RuntimeError(f'Incorrect NN display on frame {i}')
+            if (frame is None or int(frame['score']) != row['score'] or int(frame['tick']) != row['ticks']
+                    or int(frame['frame'])+1 != len(model['actions'])):
+                raise RuntimeError('Missing final score frame')
         for name,ext in [('timeline.csv','.csv'),('replay.mp4','.mp4')]:
             (work/name).replace(release/(stem+ext))
         print('Verified',release/(stem+'.mp4'),flush=True)

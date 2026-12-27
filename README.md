@@ -19,7 +19,7 @@ Open Cadet の台で、左右のフリッパーをニューラルネットだけ
 
 共通10シードは各方式の最終時点での歴代最高個体を評価したものです。比較対象の平均は自動発射のみ182,075点、ランダム624,775点、引き継ぎNN 880,500点。学習中の単発最高は CEM 8、共通評価での平均と単発最高は CEM 32 が首位でした。共通評価では1,000万点に達していません。
 
-[方式別集計](highlights/summary.csv) ・ [全400世代の推移](highlights/generations.csv) ・ [初期・中間・最終の共通評価](highlights/comparison.csv)
+[方式別集計](highlights/summary.csv) ・ [全400世代の推移](highlights/generations.csv) ・ [初期・中間・最終の共通評価](highlights/comparison.csv) ? [????????????????](highlights/video-notes.md)
 
 ## Windows x64 で使う
 
