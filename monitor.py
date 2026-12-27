@@ -16,7 +16,7 @@ def duration(seconds):
     return f'{m//60:02}:{m%60:02}:{s:02}'
 
 
-def monitor():
+def phase1_monitor():
     root = tk.Tk()
     root.title('Pinball-NN   /   学習モニター')
     root.resizable(False,False)
@@ -91,3 +91,105 @@ def monitor():
         root.after(1000,refresh)
     refresh()
     root.mainloop()
+
+
+def phase2_monitor():
+    from phase2.progress import snapshot, System, JST, datetime
+    system=System()
+    root=tk.Tk()
+    root.title('Pinball-NN    /    Phase 2.0  実験モニター')
+    root.configure(bg=BG)
+    w,h=1120,815
+    scale=min(1,(root.winfo_screenwidth()-50)/w,(root.winfo_screenheight()-100)/h)
+    canvas=tk.Canvas(root,width=int(w*scale),height=int(h*scale),bg=BG,highlightthickness=0)
+    canvas.pack()
+    def label(x,y,s,size=15,col=FG,anchor='w',bold=False):
+        canvas.create_text(x,y,text=s,fill=col,anchor=anchor,
+                           font=('Yu Gothic UI',-round(size*scale),'bold' if bold else 'normal'))
+    def bar(x,y,width,n,total,col):
+        ratio=min(1,n/max(1,total))
+        canvas.create_rectangle(x,y-4,x+width,y+4,fill='#273451',width=0)
+        canvas.create_rectangle(x,y-4,x+width*ratio,y+4,fill=col,width=0)
+    def meter(x,y,title,n,total,col,est=False):
+        label(x,y,title,15,col,bold=True)
+        bar(x+142,y,182,n,total,col)
+        label(x+515,y,f"{'約 ' if est else ''}{n:,} / {total:,}    {n/max(1,total):.2%}",14,FG,'e')
+    names=dict(running='学習中',paused='一時停止',interrupted='中断',complete='完了',resuming='再開中',
+               evaluating='評価中',error='異常停止',waiting='待機中',rendering='動画生成中')
+    def draw(d):
+        canvas.delete('all')
+        p=d['parts'];v=d['video'];n=d['count']
+        status=names[d['status']]
+        if v.get('status') in ('rendering','error'):status+='  /  '+names[v['status']]
+        label(24,30,'PINBALL  /  NN     2.0',24,FG,bold=True)
+        label(268,30,status,18,COLORS[1] if '停止' in status else COLORS[0],bold=True)
+        label(1092,30,f"{system.read()}      {d['workers']} 並列",16,DIM,'e')
+        label(24,73,d['task'],20,FG,bold=True)
+        label(1092,73,f"正式学習   {n:,} / 102,400 試合     {n/102400:.2%}",20,COLORS[0],'e',True)
+        bar(24,99,1068,n,102400,COLORS[0])
+        eta=(102400-n)/max(.01,d['speed'])
+        finish=datetime.fromtimestamp(time.time()+eta,JST).strftime('%m月%d日 %H:%M:%S')
+        if d['status'] not in ('running','evaluating','resuming') or not n:finish='—'
+        elapsed=d['elapsed']
+        mode='学習'
+        if v.get('status')=='rendering' and d['status']=='complete':
+            mode='動画'
+            elapsed=max(.1,time.time()-v['start'])
+            eta=elapsed*(v['total']-v['done'])/max(1,v['done'])
+            if v['done']:
+                finish=datetime.fromtimestamp(time.time()+eta,JST).strftime('%m月%d日 %H:%M:%S')
+        label(24,126,f"{mode}経過 {duration(elapsed)}       残り {duration(eta) if n else '—'}       完了予定 {finish} JST       {d['speed']:.1f} 試合/秒",16,DIM)
+        label(1092,126,datetime.now(JST).strftime('%H:%M:%S 更新'),14,DIM,'e')
+        for i,r in enumerate(['F1','F2']):
+            meter(24+550*i,168,r+('   120 ms' if not i else '   完全復帰'),
+                  sum(s['done'] for k,s in p.items() if k[0]==r),51200,COLORS[i])
+        meter(24,203,'現在の世代',d['current'],128,COLORS[2],d['estimate'])
+        meter(574,203,'モデル評価',d['eval'],292,COLORS[2])
+        meter(24,238,'動画生成',v.get('done',0),v.get('total',0),COLORS[3])
+        label(574,238,v.get('task','動画生成待ち')+'  '+names.get(v.get('status'),''),14,DIM)
+        label(24,280,f"最高  {max(s['peak'] for s in p.values()):,}       平均  {d['avg']:,.0f}       1,000万点以上  {sum(s['wins'] for s in p.values()):,} 試合",19,FG,bold=True)
+        for x,title in [(24,'方式'),(287,'進捗'),(514,'試合数'),(599,'世代'),(757,'最高点'),(912,'平均点'),(1089,'1,000万点以上')]:
+            label(x,314,title,14,DIM,'w' if x==24 else 'e')
+        for i,((r,m),s) in enumerate(sorted(p.items())):
+            y=343+i*30
+            col=COLORS[list(LABEL).index(m)]
+            label(24,y,r+'    '+LABEL[m],15,col,bold=True)
+            bar(145,y,145,s['done'],12800,col)
+            for x,value in [(365,f"{s['done']/12800:.2%}"),(514,f"{s['done']:,} / 12,800"),(599,f"{s['g']} / 100"),
+                            (757,f"{s['peak']:,}"),(912,f"{s['avg']:,.0f}"),(1089,str(s['wins']))]:
+                label(x,y,value,15,FG,'e')
+        top=max(10,((max(s['peak'] for s in p.values())+4999999)//5000000)*5)
+        for i,r in enumerate(['F1','F2']):
+            x=24+550*i
+            label(x,597,r+'    方式別の累計最高点',15,DIM)
+            for j in range(3):
+                y=753-j*64
+                label(x+45,y,f'{top*j/2:g}M',13,DIM,'e')
+                canvas.create_line(x+53,y,x+515,y,fill='#273451')
+            for j in range(5):label(x+53+j*115.5,771,str(j*25),12,DIM,'center')
+            for j,m in enumerate(LABEL):
+                pts=[x+53,753]
+                for k,score in enumerate(p[r,m]['series'],1):
+                    pts.extend([x+53+4.62*k,pts[-1],x+53+4.62*k,753-128*score/(top*1e6)])
+                if len(pts)>2:canvas.create_line(*pts,fill=COLORS[j],width=2)
+        label(24,797,'得点は完了世代を集計   /   横軸は世代   /   この画面を閉じても学習は継続します',13,DIM)
+        canvas.scale('all',0,0,scale,scale)
+    def refresh():
+        try:draw(snapshot())
+        except (OSError,ValueError,KeyError):pass
+        root.after(1000,refresh)
+    refresh()
+    root.mainloop()
+
+
+def monitor():
+    import sys
+    from phase2.progress import ROOT
+    if '--phase1' not in sys.argv and (ROOT.exists() or '--phase2' in sys.argv):
+        phase2_monitor()
+    else:
+        phase1_monitor()
+
+
+if __name__=='__main__':
+    monitor()

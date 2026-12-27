@@ -3,11 +3,11 @@ import argparse
 import csv
 import time
 import zlib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from phase2.progress import notify, launch
 from statistics import mean, median
 
 from runner import BASE, RUNS, read, save
-from results import append
 from evolution import METHODS, initialize, sample, update
 from phase2.native import OUT, build, play, split, verify
 
@@ -49,15 +49,20 @@ def evaluate(pool,rule,method,stage,source):
     seeds=SEEDS.copy()
     if stage=='before':
         seeds.append(source['replay']['seed'])
+    label=f'{rule} {method} {stage} 評価'
+    notify('evaluating',label,0,len(seeds),workers=pool._max_workers,force=True)
     jobs=[pool.submit(play,rule,source['weights'],s) for s in seeds]
-    rows=[]
-    for seed,job in zip(seeds,jobs):
+    by_seed={}
+    for done,job in enumerate(as_completed(jobs),1):
+        seed=seeds[jobs.index(job)]
         m=model(rule,method,source['generation'],source['member'],source['weights'],job.result())
         if stage=='before' and rule=='F0' and seed==seeds[-1]:
             if source['actions']!=m['actions'] or source['replay']['score']!=m['replay']['score']:
                 raise RuntimeError('F0 incompatible')
-        rows.append(m['replay'])
+        by_seed[seed]=m['replay']
         save(folder/f'{seed}.json',m)
+        notify('evaluating',label,done,len(seeds),workers=pool._max_workers)
+    rows=[by_seed[s] for s in seeds]
     save(folder/'summary.json',dict(**stats(rows[:10]),rows=rows))
     print('EVAL',rule,method,stage,stats(rows[:10])['avg'],max(r['score'] for r in rows),flush=True)
 
@@ -80,7 +85,12 @@ def generation(pool,state):
     target=folder/'trials'/f'{g:04}'
     target.mkdir(exist_ok=True,parents=True)
     pop=sample(state,g)
+    label=f'{rule} {name} 第{g}世代'
+    notify('running',label,0,workers=pool._max_workers,force=True)
     jobs=[pool.submit(play,rule,w,10000+2*g+j) for w in pop for j in range(2)]
+    for done,job in enumerate(as_completed(jobs),1):
+        job.result()
+        notify('running',label,done,workers=pool._max_workers)
     pairs=[job.result() for job in jobs]
     rows=[p[0] for p in pairs]
     # A-P codes store two independent 2-bit states per 60 Hz decision.
@@ -131,6 +141,12 @@ def run(workers):
     ROOT.mkdir(exist_ok=True,parents=True)
     with (ROOT/'training.lock').open('a+b') as lock, ThreadPoolExecutor(workers) as pool:
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        if (ROOT/'completed.json').exists():
+            print('Phase 2 already complete.')
+            return
+        resume=any(ROOT.glob('F*/*/state.json'))
+        notify('resuming' if resume else 'running','実験の再開' if resume else '準備中',workers=workers,force=True)
+        launch()
         build()
         for rule in RULES:
             for name in METHODS:
@@ -143,6 +159,7 @@ def run(workers):
         for g in range(1,101):
             for st in states:
                 if (OUT/'STOP').exists():
+                    notify('paused','世代終了後に停止',workers=workers,force=True)
                     return
                 if st['generation']<g:
                     generation(pool,st)
@@ -157,4 +174,14 @@ def run(workers):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--workers',type=int,default=24)
-    run(parser.parse_args().workers)
+    args=parser.parse_args()
+    try:
+        run(args.workers)
+    except KeyboardInterrupt:
+        notify('interrupted','ユーザーによる中断',force=True)
+        raise
+    except Exception:
+        from phase2.progress import locked
+        if not locked():
+            notify('error','異常停止',force=True)
+        raise
