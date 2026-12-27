@@ -19,7 +19,7 @@ def build(telemetry=False):
     output = BUILD/'observe.exe' if telemetry else EXE
     sources = [Path(__file__), HERE/'gate.h', BUILD/'winmain.cpp', BASE/'agent.h']
     if telemetry:
-        sources += [HERE/'observe.h', HERE/'events.cpp.in']
+        sources += [HERE/'observe.h', HERE/'events.cpp.in', HERE/'display.h', HERE/'events.py']
     if output.exists() and max(p.stat().st_mtime for p in sources) < output.stat().st_mtime:
         return output
     def replace(s, a, b):
@@ -47,6 +47,7 @@ def build(telemetry=False):
         agent = replace(agent,'    std::srand(seed);','    observer::init();\n    std::srand(seed);')
         agent = replace(agent,'        ++tick;', '''        ++tick;
         if (tick%2==0 || pb::game_mode!=GameModes::InGame) observer::frame(t,tick,held,gate.trace.back());''')
+        agent=replace(agent,'    auto& out=std::cout;', '    display::finish();\n    auto& out=std::cout;')
         from phase2.events import instrument
         objects = instrument(flags,objects)
     main = replace((BUILD/'winmain.cpp').read_text(encoding='utf8'),'#include "agent.h"',agent)
@@ -61,9 +62,11 @@ def play(rule,weights,seed,exe=EXE,trace_dir=None,seconds=3600):
     env=dict(os.environ,SDL_VIDEODRIVER='dummy',CADET_HEADLESS='1')
     if trace_dir:
         trace_dir.mkdir(parents=True,exist_ok=True)
+        if (trace_dir/'draw.txt').exists():
+            env.pop('CADET_HEADLESS',None)
         env['TRACE_DIR']=str(trace_dir)
     p=sp.run([exe,'-noaudio','-sw'],cwd=GAME,env=env,input=req.encode(),capture_output=True,
-             timeout=120,creationflags=sp.CREATE_NO_WINDOW)
+             timeout=7200 if trace_dir else 120,creationflags=sp.CREATE_NO_WINDOW)
     if p.returncode or b'RESULT ' not in p.stdout:
         raise RuntimeError((p.returncode,seed,p.stdout[:500],p.stderr[:500]))
     lines=p.stdout.split(b'RESULT ')[1].splitlines()

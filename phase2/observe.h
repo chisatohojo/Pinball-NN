@@ -4,6 +4,7 @@
 #include "gdrv.h"
 #include <fstream>
 #include <iomanip>
+#include "phase2/display.h"
 
 namespace observer {
 std::ofstream log_frames,log_sounds;
@@ -12,6 +13,7 @@ int frame_tick=0;
 
 void init(){
     std::string dir=std::string(std::getenv("TRACE_DIR"))+"/";
+    display::initialize(dir);
     log_frames.open(dir+"frames.tsv");
     log_sounds.open(dir+"events.tsv");
     for(auto group:pb::record_table->Groups)
@@ -43,6 +45,7 @@ void frame(TPinballTable* t,int tick,int held,char code){
             log_frames<<ids.at(s->Bmp)<<','<<s->BmpRect.XPosition<<','<<s->BmpRect.YPosition<<' ';
     }
     log_frames<<'\n';
+    display::present(tick,held,t);
     frame_tick=tick;
 }
 }
