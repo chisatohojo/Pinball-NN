@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinball-NN　100万試合の耐久試験</title>
+<style>
+:root{color-scheme:dark;--teal:#74ead5;--faint:#b0c1d4;--line:#283b52}
+*{box-sizing:border-box}
+body{max-width:1060px;margin:auto;background:#09121e;color:#f3f8ff;padding:clamp(15px,4vw,46px);
+font:16px/1.8 "Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{letter-spacing:.08em;font-weight:700;color:var(--teal);font-size:14px}
+section{border-top:1px solid var(--line);padding:24px 0;margin-top:16px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(22px,4vw,33px)}h2{font-size:23px}
+p{color:var(--faint)}strong{font:700 clamp(38px,7vw,72px)/1.3 Arial;color:#fff}
+small{font-size:20px}b{font:700 40px/1.5 Arial;display:block;color:var(--teal)}
+.target{text-align:right}.hero{padding-bottom:4px}
+.verdict{border-left:3px solid var(--teal);padding:14px 20px;background:#102737;color:#e3f5ff;margin-bottom:30px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin-bottom:12px}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--faint);font-size:14px}
+th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#162d41}
+a,button{color:var(--teal)}button{padding:6px 12px;border:1px solid #42727c;background:none;border-radius:6px;cursor:pointer}
+svg,video{width:100%}video{margin-bottom:25px}
+rect{fill:#53bfd4}rect:hover,rect:focus{fill:#ffcc68}text{fill:var(--faint);font:13px sans-serif}
+</style>
+<main><!-- report --></main>
+<script>
+const counts=/* buckets */[], total=counts.reduce((a,b)=>a+b,0);
+let log=false;
+const plot=document.getElementById("plot"), scale=document.getElementById("scale");
+function draw(){
+  const length=Math.ceil(counts.length/10)*10, step=838/length;
+  const max=Math.max(...counts), top=log?Math.ceil(Math.log10(max+1)):Math.ceil(max/50000)*50000;
+  const y=n=>255-235*(log?Math.log10(n+1):n)/top;
+  let out='<svg viewBox="0 0 920 300" role="group" aria-label="100万点ごとの試合数">';
+  for(let i=0;i<=top;i+=log?1:50000){
+    const n=log?(10**i-1):i, h=y(n);
+    out+='<path stroke="#283b52" d="M70 '+h+'h838"/><text x="62" y="'+(h+4)+'" text-anchor="end">'+n.toLocaleString()+'</text>';
+  }
+  for(let i=0;i<length;i++){
+    if(i%10===0)out+='<text x="'+(70+i*step)+'" y="280">'+(i===0?'0':i*100+'万')+'</text>';
+    if(counts[i])out+='<rect tabindex="0" data-index="'+i+'" x="'+(70+i*step)+'" y="'+Math.min(253,y(counts[i]))+'" width="'+(step-1)+'" height="'+Math.max(2,255-y(counts[i]))+'"/>';
+  }
+  plot.innerHTML=out+'</svg>';
+  plot.querySelectorAll('rect').forEach(el=>{
+    const i=Number(el.dataset.index),n=counts[i];
+    const msg=i*100+'万点以上 '+(i+1)*100+'万点未満　'+n.toLocaleString()+' 試合（'+(100*n/total).toFixed(4)+'%）';
+    el.setAttribute('aria-label',msg);
+    el.onfocus=el.onmouseenter=()=>document.getElementById('detail').textContent=msg;
+  });
+}
+scale.onclick=()=>{log=!log;scale.textContent=log?'通常表示へ':'対数表示へ';draw()};
+draw();
+</script>
+</html>

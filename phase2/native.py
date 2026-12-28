@@ -13,7 +13,7 @@ EXE = BUILD/'phase2.exe'
 FIELDS = 'score ticks moving shots presses ended left right deny_l deny_r held_l held_r'.split()
 
 
-def build(telemetry=False, endurance=False, post=False, audit=False, alignment=False):
+def build(telemetry=False, endurance=False, post=False, audit=False, alignment=False, lean=False):
     prepare()
     output = BUILD/'observe.exe' if telemetry else EXE
     sources = [Path(__file__), HERE/'gate.h', BUILD/'winmain.cpp', BASE/'agent.h']
@@ -22,6 +22,10 @@ def build(telemetry=False, endurance=False, post=False, audit=False, alignment=F
     if endurance:
         output=BUILD/('marathon-end.exe' if post else 'marathon-video.exe' if telemetry else 'marathon.exe')
         sources += list((BASE/'phase21').glob('*.h'))+[BASE/'phase21/instrument.py']
+    if lean:
+        if not endurance or telemetry or post:raise ValueError('Lean runner is for headless endurance')
+        output=BUILD/'endurance24.exe'
+        sources.append(BASE/'policy.h')
     if audit:
         if not telemetry or not endurance:raise ValueError('Audit needs the replay renderer')
         sources += list((BASE/'phase22').glob('*.h'))
@@ -68,7 +72,8 @@ def build(telemetry=False, endurance=False, post=False, audit=False, alignment=F
         objects = instrument(flags,objects)
     if endurance:
         from phase21.instrument import extend
-        agent,objects=extend(agent,replace,flags,objects,telemetry,post)
+        # Both video and lean builds omit the per-tick disk journal.
+        agent,objects=extend(agent,replace,flags,objects,telemetry or lean,post)
     main = replace((BUILD/'winmain.cpp').read_text(encoding='utf8'),'#include "agent.h"',agent)
     cpp = output.with_suffix('.cpp')
     cpp.write_text(main,encoding='utf8')
