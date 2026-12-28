@@ -1,0 +1,10 @@
+{
+  "frames": 331407,
+  "first_crossing": 319367,
+  "audio_samples": 265125888,
+  "aac": "SHA256=77b41640395d2806b3670ae4b9654c544e2a42eaa1e9f7cc38a2e2e7fe978b20",
+  "objects": 278,
+  "ball_frames": 316511,
+  "overlaps": 54380,
+  "low": 1229
+}

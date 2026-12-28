@@ -189,8 +189,13 @@ def monitor():
     from phase21.render import STATE
     from phase22 import progress
     from phase24 import status as trials
-    auto=not set(sys.argv).intersection(('--phase1','--phase2','--phase21','--phase22','--seeds','--phase23','--phase24'))
-    if '--phase24' in sys.argv or (auto and not locked() and trials.STATE.exists()
+    auto=not set(sys.argv).intersection(('--phase1','--phase2','--phase21','--phase22','--seeds','--phase23','--phase24','--phase25'))
+    import phase25
+    recent=get(phase25.STATE)
+    other=max(get(p).get('updated',0) for p in [trials.STATE,progress.SEEDS23,progress.SEEDS,progress.STATE])
+    if '--phase25' in sys.argv or (auto and not locked() and recent.get('updated',0)>max(other,get(STATE).get('now',0))):
+        phase25.show(BG,FG,DIM,COLORS,duration)
+    elif '--phase24' in sys.argv or (auto and not locked() and trials.STATE.exists()
          and get(trials.STATE).get('updated',0)>max(get(progress.SEEDS23).get('updated',0),get(progress.SEEDS).get('updated',0),get(progress.STATE).get('updated',0),get(STATE).get('now',0))):
         trials.show(BG,FG,DIM,COLORS,duration)
     elif '--phase23' in sys.argv or (auto and not locked() and progress.SEEDS23.exists()

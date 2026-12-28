@@ -1,0 +1,18 @@
+Pinball-NN　素材の出典と同梱資料
+
+■ ゲームの盤面・部品・効果音
+この作品で使用したデータはプロジェクト同梱の Open Cadet（PINBALL.DAT と sound*.wav）です。配布元の表示は CC0 1.0。説明と原文は同じフォルダの NOTICE.md、CC0-LICENSE.txt を参照してください。Windows XP 版の画像・音声ファイルは使用していません。
+
+■ ゲームエンジン
+SpaceCadetPinball 2.1.0　https://github.com/k4zmu2a/SpaceCadetPinball
+MIT License　Copyright (c) 2020-2021 Andrey Muzychenko
+配布物に含まれるライセンス原文を SpaceCadetPinball-MIT.txt として添付しました。今回の素材フォルダに実行ファイルやソースコードは含めていません。
+
+■ プレイ記録・描画補正・グラフ・編集用映像
+Pinball-NN　https://github.com/chisatohojo/Pinball-NN
+編集担当向けにプロジェクトの既存記録から作成したものです。録画、集計グラフ、資料一式には今回、新たな第三者向け配布ライセンスを設定していません。CC0の記載はOpen Cadetの配布データについてのものです。第三者のBGM、ナレーション、外部映像、フォントファイルは含めていません。
+
+■ 概要欄用の出典表記例
+プレイ・学習記録　Pinball-NN
+ゲームデータ・効果音　Open Cadet（CC0）
+ゲームエンジン　SpaceCadetPinball（MIT）

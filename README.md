@@ -1,5 +1,7 @@
 # Pinball-NN
 
+**Phase 2.5**　[編集用素材の案内](phase25/README.md)。`37_phase25_preview.cmd` で、学習段階、フリッパー制限、歴代記録、1億点突破の映像・静止画・グラフをプレビューできます。引き渡し先は `out25/Pinball-NN_Editor` です。
+
 **Phase 2.4**　固定F2モデルで100万試合を完走し、**1億点を2回突破**しました。最高は **103,074,000点**（seed 928940）です。[実験報告と起動手順](phase24/README.md) ・ [初突破と最高記録の全操作](phase24/results/records/seed-928940.json.gz)。ローカルの比較表・分布・動画は `34_phase24_preview.cmd` で開けます。
 
 **Phase 2.3**　同じF2モデルを固定し、未使用seed 210000～309999で10万試合を行いました。最高は **85,213,000点**（seed 257213）。1億点には届きませんでした。[台座・坂・カーブの拡大比較と計測結果](phase23/README.md) は `27_alignment_preview.cmd`、[新記録の全操作](phase23/results/records/seed-257213.json.gz) は `29_phase23_best.cmd` から確認できます。

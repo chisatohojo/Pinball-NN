@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinball-NN ｜ 編集素材</title>
+<style>
+:root{color-scheme:dark;--ink:#eff5ff;--muted:#afbed3;--a:#78efce;--bg:#080e18;--line:#29354a}
+*{box-sizing:border-box}body{margin:auto;max-width:1540px;padding:30px 4%;background:var(--bg);color:var(--ink);font:16px/1.6 "Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.controls,.heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}header{font-weight:bold;letter-spacing:.1em;color:var(--a);border-bottom:1px solid var(--line);padding-bottom:16px}
+header span{color:var(--muted);font-size:14px;letter-spacing:.04em}
+h1{font-size:clamp(26px,3.2vw,52px);letter-spacing:.03em;margin:25px 0 7px}
+h2{font-size:26px;margin:0}p{color:var(--muted);margin:0 0 14px}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+nav{margin:20px 0}nav a{padding:4px 0;border-bottom:1px solid #405466}
+section{border-top:1px solid var(--line);padding:26px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(325px,1fr);gap:24px;align-items:start}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;display:block}
+.controls{margin:18px 0;justify-content:space-between}
+button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--line);background:#131f30;border-radius:6px;padding:7px 12px}
+button:hover,button.active{background:#153339;border-color:var(--a);color:var(--a)}
+#jump{font-weight:700;color:var(--a)}#desc{min-height:48px}small{display:block;color:var(--muted);font-size:14px}
+#list{display:grid;gap:7px;max-height:650px;overflow-y:auto;padding-right:6px}
+#list button{display:grid;grid-template-columns:36px 1fr auto;text-align:left;align-items:center;gap:8px;padding:11px 10px}
+#list b{color:var(--a);font-family:Consolas,monospace}#list small{font-family:Consolas,monospace}
+#filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#filters button{font-size:14px;padding:5px 9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:20px}img{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:6px;margin:10px 0}
+#charts{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+article{color:var(--muted);margin:10px 0 22px}article h3{color:var(--ink);margin:12px 0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}#list{max-height:340px}}
+</style>
+<header>PINBALL–NN　 /　 PHASE 2.5 <span>1920 × 1080　 60 FPS　 H.264　 AAC 48 kHz</span></header>
+<h1>1億点突破までのプレイ記録</h1>
+<p>編集用素材　｜　ゲーム効果音のみ。見どころの時刻は各ファイルの先頭を基準にしています。</p>
+<nav><a href="#video">映像</a><a href="#chart">グラフ</a><a href="#still">静止画</a><a href="05_info/catalog.csv">素材一覧 CSV</a><a href="05_info/markers.csv">見どころ CSV</a><a href="05_info/guide.txt">引き渡し資料</a><a href="05_info/quality.txt">検査記録</a><a href="06_license/credits.txt">ライセンス</a></nav>
+<section class="layout" id="video"><div>
+<video id="player" controls preload="metadata" playsinline></video>
+<div class="controls"><h2 id="title"></h2><a id="open">MP4 を開く ↗</a></div>
+<p id="desc"></p>
+<div class="controls"><button id="jump"></button><button id="rewind">5秒前へ</button><button id="start">先頭へ</button></div>
+<small id="file"></small></div>
+<div><div id="filters"></div><div id="list"></div></div></section>
+<section id="chart"><h2>得点分布と学習推移</h2><div class="grid" id="charts"><!-- charts --></div></section>
+<section id="still"><h2>静止画</h2><p>画像を選ぶとフルHDのPNGが開きます。</p><div class="grid"><!-- stills --></div></section>
+<script>
+const data=/* data */[], $=id=>document.getElementById(id), player=$('player');
+let selected;
+function choose(row){
+ selected=row;player.pause();player.src=row.path;$('title').textContent=row.title;$('file').textContent=row.path;
+ $('open').href=row.path;$('desc').textContent=row.note;
+ $('jump').textContent='見どころへ　'+row.time;
+ document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('active',b.dataset.tag===row.tag));
+}
+function filter(group){
+ document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.textContent===group));
+ $('list').replaceChildren();
+ for(const row of data.filter(r=>group==='すべて'||r.group===group)){
+   const b=document.createElement('button');b.dataset.tag=row.tag;
+   b.innerHTML='<b>'+row.tag.split('_')[0]+'</b><span>'+row.title+'</span><small>'+row.duration+'</small>';
+   b.onclick=()=>choose(row);b.classList.toggle('active',row===selected);$('list').append(b);
+ }
+}
+for(const g of ['すべて',...new Set(data.map(r=>r.group))]){
+ const b=document.createElement('button');b.textContent=g;b.onclick=()=>filter(g);$('filters').append(b);
+}
+$('jump').onclick=()=>{player.currentTime=selected.frame/60};
+$('rewind').onclick=()=>{player.currentTime=Math.max(0,player.currentTime-5)};
+$('start').onclick=()=>{player.currentTime=0};
+choose(data.find(r=>r.tag==='12_crossing'));filter('すべて');
+</script></html>
